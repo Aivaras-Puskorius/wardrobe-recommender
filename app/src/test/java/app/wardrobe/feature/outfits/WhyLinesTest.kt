@@ -50,6 +50,15 @@ class WhyLinesTest {
         )
     }
 
+    /** The card title says contrasting, like the reason line below (user, 2026-12-04). */
+    @Test
+    fun complementaryTitleSaysContrastingColors() {
+        var title: String? = null
+        composeRule.setContent { title = OutfitTitle(ColorStory.OPPOSITE).text() }
+        composeRule.waitForIdle()
+        assertEquals("Contrasting colors", title)
+    }
+
     /** Most pairs the rule calls complementary are 125° to 150° apart, not opposite, so the line says contrast (user, 2026-11-25). */
     @Test
     fun complementaryLineSaysTheColorsContrast() {

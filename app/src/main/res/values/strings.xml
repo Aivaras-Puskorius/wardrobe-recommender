@@ -126,7 +126,7 @@
     <string name="title_accent">%1$s accent</string>
     <string name="title_tonal">Tonal %1$s</string>
     <string name="title_neighboring">Neighboring colors</string>
-    <string name="title_opposite">Opposite colors</string>
+    <string name="title_opposite">Contrasting colors</string>
     <string name="title_mixed">Mixed colors</string>
     <string name="title_numbered">%1$s %2$d</string>
 
