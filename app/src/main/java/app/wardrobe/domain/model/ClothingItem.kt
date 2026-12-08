@@ -65,12 +65,12 @@ enum class Garment(
     COAT(Category.OUTERWEAR, Material.WOOL, Warmth.WARM),
 }
 
-/** The main fabric. The user sets it, since recognition doesn't guess it. */
+/** The main fabric. */
 enum class Material { COTTON, LINEN, WOOL, DENIM, LEATHER, SYNTHETIC, WATERPROOF }
 
 /**
  * What a garment's surface shows. [GRAPHIC] is a picture or motif on a plain base, [ALL_OVER] any other repeating
- * pattern, such as flowers or camouflage. The user sets it, since recognition doesn't guess it.
+ * pattern, such as flowers or camouflage.
  *
  * WARN: Room saves patterns by name, so add values but never rename or remove one. [Garment] says why.
  */

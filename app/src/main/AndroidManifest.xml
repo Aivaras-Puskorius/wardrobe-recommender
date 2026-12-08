@@ -4,6 +4,8 @@
 
     <!-- The forecast comes from Open-Meteo. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Tells whether the network is metered, before Google downloads Gemini Nano for the app. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <application
         android:name=".WardrobeApplication"

@@ -96,6 +96,33 @@ class PhotoColorTest {
         assertEquals(0xFF7F7F7F.toInt(), white[2])
     }
 
+    private val clear = 0x00FFFFFF
+    private val faint = 0x7F000000
+    private val solid = 0xFF000000.toInt()
+
+    @Test
+    fun theItemsBoundsHoldItsOpaquePixels() {
+        val pixels = intArrayOf(
+            clear, clear, clear, clear, clear,
+            faint, clear, solid, clear, clear,
+            clear, clear, clear, solid, clear,
+            clear, clear, clear, faint, clear,
+        )
+        // Columns 2 and 3, rows 1 and 2.
+        assertEquals(PixelBounds(left = 2, top = 1, width = 2, height = 2), itemBounds(pixels, width = 5))
+    }
+
+    @Test
+    fun anItemThatFillsTheCutOutHasItsBounds() {
+        assertEquals(PixelBounds(0, 0, 3, 2), itemBounds(IntArray(6) { solid }, width = 3))
+    }
+
+    @Test
+    fun aCutOutWithNothingInItHasNoBounds() {
+        assertNull(itemBounds(IntArray(6) { faint }, width = 3))
+        assertNull(itemBounds(IntArray(0), width = 0))
+    }
+
     @Test
     fun anEmptyPhotoHasNoColor() {
         assertNull(dominantColor(IntArray(0), 0, 0))

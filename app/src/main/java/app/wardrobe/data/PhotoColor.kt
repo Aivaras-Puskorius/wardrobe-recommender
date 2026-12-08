@@ -67,6 +67,30 @@ private const val MIN_ITEM_SHARE = 0.05
 /** A pixel this opaque or more belongs to the item. Softer edge pixels are left out. */
 private const val OPAQUE_ALPHA = 128
 
+/** A rectangle of pixels in a picture. */
+data class PixelBounds(val left: Int, val top: Int, val width: Int, val height: Int)
+
+/**
+ * The smallest rectangle around a cut-out's pixels that are at least half opaque, or null when none are.
+ *
+ * @param pixels ARGB pixels, row by row, [width] in each.
+ */
+fun itemBounds(pixels: IntArray, width: Int): PixelBounds? {
+    var left = width
+    var right = -1
+    var top = -1
+    var bottom = -1
+    // A plain loop, because a cut-out has millions of pixels.
+    for (i in pixels.indices) {
+        if (pixels[i] ushr 24 < OPAQUE_ALPHA) continue
+        left = minOf(left, i % width)
+        right = maxOf(right, i % width)
+        bottom = i / width
+        if (top < 0) top = bottom
+    }
+    return if (top < 0) null else PixelBounds(left, top, right - left + 1, bottom - top + 1)
+}
+
 /** [pixels] laid over white, fully opaque, for models that take no transparency. */
 fun onWhite(pixels: IntArray): IntArray = IntArray(pixels.size) { i ->
     val pixel = pixels[i]

@@ -98,6 +98,8 @@ dependencies {
     implementation(libs.mlkit.image.labeling)
     implementation(libs.mlkit.image.labeling.custom)
     implementation(libs.mlkit.subject.segmentation)
+    // Gemini Nano, on the phones that have it.
+    implementation(libs.mlkit.genai.prompt)
     // Already on the classpath through other libraries, declared because the recognizer reads EXIF itself.
     implementation(libs.androidx.exifinterface)
     ksp(libs.androidx.room.compiler)

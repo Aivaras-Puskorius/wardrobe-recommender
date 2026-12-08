@@ -34,7 +34,7 @@ class WardrobeApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        recognizer.requestModelDownload()
+        scope.launch { recognizer.requestModelDownload() }
         val startedAt = System.currentTimeMillis()
         // Photos of deleted items and discarded adds. A delete can still be undone while the app runs, so
         // the files wait for the next start.
