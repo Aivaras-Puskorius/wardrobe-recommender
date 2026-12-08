@@ -89,6 +89,10 @@ interface RatingDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(rating: RatingEntity)
 
+    /** Saves the ratings of outfits that have none. */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertMissing(ratings: List<RatingEntity>)
+
     @Query("DELETE FROM ratings WHERE outfit = :outfit")
     suspend fun delete(outfit: String)
 }

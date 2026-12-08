@@ -30,4 +30,12 @@ class InMemoryRatingRepository(private val now: () -> Instant = Instant::now) : 
     override suspend fun startTasteOver() {
         since.value = now()
     }
+
+    override suspend fun restore(saved: List<OutfitRating>, tasteSince: Instant?) {
+        state.update { here ->
+            val rated = here.map { it.itemIds }.toSet()
+            (here + saved.filterNot { it.itemIds in rated }).sortedByDescending { it.ratedAt }
+        }
+        if (since.value == null) since.value = tasteSince
+    }
 }

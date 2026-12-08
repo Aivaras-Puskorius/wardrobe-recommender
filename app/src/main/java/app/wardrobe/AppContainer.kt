@@ -9,6 +9,7 @@ import app.wardrobe.data.SampleData
 import app.wardrobe.data.SampleRecognizer
 import app.wardrobe.data.SampleWeather
 import app.wardrobe.data.ThemeSetting
+import app.wardrobe.data.WardrobeExport
 import app.wardrobe.data.WardrobeRepository
 import app.wardrobe.data.Weather
 import java.io.File
@@ -26,4 +27,6 @@ class AppContainer(
     val ratingRepository: RatingRepository = InMemoryRatingRepository(),
     /** The theme picked in Settings. */
     val theme: ThemeSetting = ThemeSetting(),
-)
+) {
+    val export = WardrobeExport(wardrobeRepository, ratingRepository, photoStore)
+}

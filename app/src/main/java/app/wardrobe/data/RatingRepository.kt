@@ -22,6 +22,12 @@ interface RatingRepository {
 
     /** Makes the ratings given so far stop teaching the taste. They stay in History. */
     suspend fun startTasteOver()
+
+    /**
+     * Adds the [saved] ratings of outfits that have none here, with the times they were given. [tasteSince] becomes
+     * the Start over time if there is none here.
+     */
+    suspend fun restore(saved: List<OutfitRating>, tasteSince: Instant?)
 }
 
 /** Rates the outfit made of [itemIds], or clears its rating if it already has this one, as a toggle button does. */

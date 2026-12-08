@@ -1,6 +1,7 @@
 package app.wardrobe.data
 
 import java.io.File
+import java.io.IOException
 import java.io.InputStream
 import java.util.UUID
 
@@ -21,6 +22,17 @@ class PhotoStore(filesDir: File) {
     }
 
     fun file(name: String): File = File(dir, name)
+
+    /** The photo called [name] and its cut-out. Either may not exist. */
+    fun filesOf(name: String): List<File> = listOf(file(name), cutoutOf(file(name)))
+
+    /** Saves [input] as [file], one of [filesOf] a photo. It gets its name only once it is whole. */
+    fun save(input: InputStream, file: File) {
+        dir.mkdirs()
+        val part = File(dir, "${file.name}.part")
+        part.outputStream().use { input.copyTo(it) }
+        if (!part.renameTo(file)) throw IOException("Can't rename $part to $file")
+    }
 
     /** Saves a picked photo as a new file and returns its name. */
     fun copy(input: InputStream): String {

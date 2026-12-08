@@ -35,7 +35,15 @@ class RoomRatingRepository(
     override val tasteSince: StateFlow<Instant?> = since.asStateFlow()
 
     override suspend fun startTasteOver() {
-        val startedOver = now()
+        saveSince(now())
+    }
+
+    override suspend fun restore(saved: List<OutfitRating>, tasteSince: Instant?) {
+        dao.insertMissing(saved.map { RatingEntity(outfitKey(it.itemIds), it.rating, it.ratedAt.toEpochMilli()) })
+        if (since.value == null && tasteSince != null) saveSince(tasteSince)
+    }
+
+    private fun saveSince(startedOver: Instant) {
         prefs.edit { putLong(KEY_SINCE, startedOver.toEpochMilli()) }
         since.value = startedOver
     }
