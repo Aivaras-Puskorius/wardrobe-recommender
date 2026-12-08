@@ -39,12 +39,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.wardrobe.R
 import app.wardrobe.domain.model.Category
 import app.wardrobe.domain.model.ClothingItem
+import app.wardrobe.domain.model.Pattern
 import app.wardrobe.domain.model.Season
 import app.wardrobe.ui.components.BottomActionBar
-import app.wardrobe.ui.components.ColorSwatch
+import app.wardrobe.ui.components.ColorSwatches
 import app.wardrobe.ui.components.DestructiveButton
 import app.wardrobe.ui.components.EmptyState
 import app.wardrobe.ui.components.ItemImage
+import app.wardrobe.ui.components.colorNames
 import app.wardrobe.ui.label
 import app.wardrobe.ui.pluralLabel
 import kotlinx.coroutines.launch
@@ -151,7 +153,7 @@ fun ItemDetailContent(
 
 @Composable
 private fun ItemDetails(item: ClothingItem, modifier: Modifier = Modifier) {
-    val colorName = stringResource(item.color.label())
+    val colorNames = item.colorNames()
     val garmentName = stringResource(item.garment.label())
     Column(
         modifier = modifier
@@ -167,7 +169,7 @@ private fun ItemDetails(item: ClothingItem, modifier: Modifier = Modifier) {
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(1f),
-            contentDescription = stringResource(R.string.item_image_description, colorName, garmentName),
+            contentDescription = stringResource(R.string.item_image_description, colorNames, garmentName),
         )
         Text(text = item.name, style = MaterialTheme.typography.headlineMedium)
         Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow) {
@@ -182,8 +184,17 @@ private fun ItemDetails(item: ClothingItem, modifier: Modifier = Modifier) {
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        ColorSwatch(item.color, size = 16.dp)
-                        Text(colorName)
+                        ColorSwatches(item, size = 16.dp)
+                        Text(
+                            when (item.pattern) {
+                                Pattern.PLAIN -> colorNames
+                                else -> stringResource(
+                                    R.string.item_color_pattern,
+                                    colorNames,
+                                    stringResource(item.pattern.label()).lowercase(),
+                                )
+                            },
+                        )
                     }
                 }
                 Attribute(

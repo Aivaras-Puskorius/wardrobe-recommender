@@ -9,6 +9,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import app.wardrobe.data.SampleData
 import app.wardrobe.domain.model.Category
 import app.wardrobe.domain.model.ItemColor
+import app.wardrobe.domain.model.Pattern
 import app.wardrobe.testing.captureInTheme
 import app.wardrobe.testing.captureScreenInTheme
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
@@ -37,6 +38,15 @@ class WardrobeScreenshotTest {
 
     @Test
     fun gridDark() = composeRule.captureInTheme(darkTheme = true) { Wardrobe(allItems) }
+
+    /** Patterned items show both their colors. The sample drawings don't draw the pattern. */
+    @Test
+    fun patternedItems() = composeRule.captureInTheme {
+        val items = allItems.items.take(4).mapIndexed { index, item ->
+            if (index % 2 == 0) item else item.copy(pattern = Pattern.STRIPED, secondColor = ItemColor.LIGHT_BLUE)
+        }
+        Wardrobe(allItems.copy(items = items))
+    }
 
     @Test
     fun categorySelected() = composeRule.captureInTheme {

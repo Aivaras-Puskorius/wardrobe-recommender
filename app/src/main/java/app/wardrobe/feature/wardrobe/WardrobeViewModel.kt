@@ -40,7 +40,7 @@ class WardrobeViewModel(repository: WardrobeRepository) : ViewModel() {
             items = items.filter(filter::matches).sortedWith(compareBy({ it.category }, { it.name })),
             filter = filter,
             hasAnyItems = items.isNotEmpty(),
-            availableColors = (items.map { it.color } + filter.colors).distinct().sorted(),
+            availableColors = (items.flatMap { it.colors } + filter.colors).distinct().sorted(),
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), WardrobeUiState.Loading)
 

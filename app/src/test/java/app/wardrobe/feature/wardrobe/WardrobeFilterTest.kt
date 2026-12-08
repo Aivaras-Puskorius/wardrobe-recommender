@@ -6,6 +6,7 @@ import app.wardrobe.domain.model.Fit
 import app.wardrobe.domain.model.Garment
 import app.wardrobe.domain.model.ItemColor
 import app.wardrobe.domain.model.Material
+import app.wardrobe.domain.model.Pattern
 import app.wardrobe.domain.model.Season
 import app.wardrobe.domain.model.Warmth
 import org.junit.Assert.assertFalse
@@ -42,6 +43,15 @@ class WardrobeFilterTest {
     fun anySelectedColorMatches() {
         assertTrue(WardrobeFilter(colors = setOf(ItemColor.BLACK, ItemColor.NAVY)).matches(navyCoat))
         assertFalse(WardrobeFilter(colors = setOf(ItemColor.BLACK)).matches(navyCoat))
+    }
+
+    /** T70. */
+    @Test
+    fun aSecondColorMatchesToo() {
+        val striped = navyCoat.copy(pattern = Pattern.STRIPED, secondColor = ItemColor.RED)
+        assertTrue(WardrobeFilter(colors = setOf(ItemColor.RED)).matches(striped))
+        assertTrue(WardrobeFilter(colors = setOf(ItemColor.NAVY)).matches(striped))
+        assertFalse(WardrobeFilter(colors = setOf(ItemColor.BLACK)).matches(striped))
     }
 
     @Test

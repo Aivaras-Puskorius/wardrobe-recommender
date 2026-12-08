@@ -4,6 +4,7 @@ import app.wardrobe.data.InMemoryWardrobeRepository
 import app.wardrobe.data.SampleData
 import app.wardrobe.domain.model.Category
 import app.wardrobe.domain.model.ItemColor
+import app.wardrobe.domain.model.Pattern
 import app.wardrobe.domain.model.Season
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -79,6 +80,14 @@ class WardrobeViewModelTest {
         val state = loaded()
         assertEquals(SampleData.items.map { it.color }.toSet(), state.availableColors.toSet())
         assertEquals(state.availableColors.sorted(), state.availableColors)
+    }
+
+    @Test
+    fun filterColorsListSecondColorsToo() = runTest {
+        assertFalse(ItemColor.TEAL in loaded().availableColors)
+        val knit = SampleData.items.first { it.id == "cream-knit" }
+        repository.update(knit.copy(pattern = Pattern.GRAPHIC, secondColor = ItemColor.TEAL))
+        assertTrue(ItemColor.TEAL in loaded().availableColors)
     }
 
     @Test

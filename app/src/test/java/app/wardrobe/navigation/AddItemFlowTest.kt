@@ -182,7 +182,7 @@ class AddItemFlowTest {
         composeRule.onNodeWithText("Navy shorts added").assertIsDisplayed()
     }
 
-    /** The second color row comes and goes with the pattern, and a failed save scrolls back to it. */
+    /** The second color row comes and goes with the pattern, a failed save scrolls back to it, and both colors show. */
     @Test
     fun aPatternedItemNeedsASecondColor() {
         composeRule.onNodeWithText("Take a photo").performClick()
@@ -201,6 +201,10 @@ class AddItemFlowTest {
         composeRule.onNodeWithText("Save to wardrobe").performClick()
         composeRule.onNodeWithText("Green sweater added").assertIsDisplayed()
         assertEquals(Pattern.STRIPED to ItemColor.BLACK, savedSweater().let { it.pattern to it.secondColor })
+
+        composeRule.onNodeWithText("Green and black").assertIsDisplayed()
+        composeRule.onNodeWithText("Green sweater").performClick()
+        composeRule.onNodeWithText("Green and black, striped").performScrollTo().assertIsDisplayed()
     }
 
     @Test

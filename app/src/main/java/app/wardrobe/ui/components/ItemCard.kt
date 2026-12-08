@@ -13,13 +13,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.wardrobe.domain.model.ClothingItem
-import app.wardrobe.ui.label
 
-/** Grid card for one wardrobe item: its image, name and main color. */
+/** Grid card for one wardrobe item: its image, name and colors. */
 @Composable
 fun ItemCard(item: ClothingItem, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Card(
@@ -52,9 +50,9 @@ fun ItemCard(item: ClothingItem, onClick: () -> Unit, modifier: Modifier = Modif
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                ColorSwatch(item.color, size = 10.dp)
+                ColorSwatches(item, size = 10.dp)
                 Text(
-                    text = stringResource(item.color.label()),
+                    text = item.colorNames(),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

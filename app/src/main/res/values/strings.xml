@@ -38,6 +38,7 @@
     <string name="item_type_value">%1$s in %2$s</string>
     <string name="item_color">Color</string>
     <string name="item_pattern">Pattern</string>
+    <string name="item_color_pattern">%1$s, %2$s</string>
     <string name="item_second_color">Second color</string>
     <string name="item_material">Material</string>
     <string name="item_fit">Fit</string>

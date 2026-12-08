@@ -21,6 +21,6 @@ data class WardrobeFilter(
 
     fun matches(item: ClothingItem): Boolean =
         (category == null || item.category == category) &&
-            (colors.isEmpty() || item.color in colors) &&
+            (colors.isEmpty() || item.colors.any { it in colors }) &&
             (seasons.isEmpty() || item.seasons.any { it in seasons })
 }

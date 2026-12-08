@@ -2,6 +2,8 @@ package app.wardrobe.feature.item
 
 import androidx.compose.ui.test.junit4.createComposeRule
 import app.wardrobe.data.SampleData
+import app.wardrobe.domain.model.ItemColor
+import app.wardrobe.domain.model.Pattern
 import app.wardrobe.testing.captureInTheme
 import app.wardrobe.testing.captureScreenInTheme
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
@@ -23,6 +25,12 @@ class ItemDetailScreenshotTest {
 
     @Test
     fun loaded() = composeRule.captureInTheme { ItemDetailContent(coat, onBack = {}, onEdit = {}, onStyle = {}, onDelete = {}) }
+
+    @Test
+    fun patterned() = composeRule.captureInTheme {
+        val striped = coat.item.copy(color = ItemColor.RED, pattern = Pattern.STRIPED, secondColor = ItemColor.BLACK)
+        ItemDetailContent(ItemDetailUiState.Loaded(striped), onBack = {}, onEdit = {}, onStyle = {}, onDelete = {})
+    }
 
     @Test
     fun loadedDark() = composeRule.captureInTheme(darkTheme = true) {
