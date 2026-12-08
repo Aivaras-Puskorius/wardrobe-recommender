@@ -7,6 +7,7 @@ import app.wardrobe.domain.model.Fit
 import app.wardrobe.domain.model.Garment
 import app.wardrobe.domain.model.ItemColor
 import app.wardrobe.domain.model.Material
+import app.wardrobe.domain.model.Pattern
 import app.wardrobe.domain.model.Season
 import app.wardrobe.domain.model.Warmth
 import app.wardrobe.domain.model.WeatherCondition
@@ -128,6 +129,15 @@ fun Material.label(): Int = when (this) {
     Material.LEATHER -> R.string.material_leather
     Material.SYNTHETIC -> R.string.material_synthetic
     Material.WATERPROOF -> R.string.material_waterproof
+}
+
+@StringRes
+fun Pattern.label(): Int = when (this) {
+    Pattern.PLAIN -> R.string.pattern_plain
+    Pattern.STRIPED -> R.string.pattern_striped
+    Pattern.CHECKED -> R.string.pattern_checked
+    Pattern.GRAPHIC -> R.string.pattern_graphic
+    Pattern.ALL_OVER -> R.string.pattern_all_over
 }
 
 @StringRes

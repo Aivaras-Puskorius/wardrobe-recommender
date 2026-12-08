@@ -30,18 +30,24 @@ enum class Category { TOP, BOTTOM, FOOTWEAR, OUTERWEAR }
  *
  * @param defaultMaterial what a new item of this garment starts with in the form.
  * @param defaultWarmth the same for warmth.
+ * @param defaultPattern the same for the pattern.
  *
  * WARN: Room saves each item's garment by its name. Renaming or removing a value makes saved items unreadable, so
  * only add values. A build from before a value was added crashes on items that use it, so never install an older
  * build over a phone with real items.
  */
-enum class Garment(val category: Category, val defaultMaterial: Material, val defaultWarmth: Warmth) {
+enum class Garment(
+    val category: Category,
+    val defaultMaterial: Material,
+    val defaultWarmth: Warmth,
+    val defaultPattern: Pattern = Pattern.PLAIN,
+) {
     T_SHIRT(Category.TOP, Material.COTTON, Warmth.LIGHT),
     TANK_TOP(Category.TOP, Material.COTTON, Warmth.LIGHT),
     POLO(Category.TOP, Material.COTTON, Warmth.LIGHT),
     LONG_SLEEVE(Category.TOP, Material.COTTON, Warmth.MEDIUM),
     SHIRT(Category.TOP, Material.COTTON, Warmth.MEDIUM),
-    FLANNEL_SHIRT(Category.TOP, Material.COTTON, Warmth.MEDIUM),
+    FLANNEL_SHIRT(Category.TOP, Material.COTTON, Warmth.MEDIUM, Pattern.CHECKED),
     TURTLENECK(Category.TOP, Material.COTTON, Warmth.MEDIUM),
     SWEATSHIRT(Category.TOP, Material.COTTON, Warmth.MEDIUM),
     HOODIE(Category.TOP, Material.COTTON, Warmth.WARM),

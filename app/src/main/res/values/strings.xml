@@ -37,6 +37,8 @@
     <string name="item_type">Type</string>
     <string name="item_type_value">%1$s in %2$s</string>
     <string name="item_color">Color</string>
+    <string name="item_pattern">Pattern</string>
+    <string name="item_second_color">Second color</string>
     <string name="item_material">Material</string>
     <string name="item_fit">Fit</string>
     <string name="item_warmth">Warmth</string>
@@ -70,6 +72,7 @@
     <string name="form_name">Name</string>
     <string name="form_name_error">Enter a name</string>
     <string name="form_type_error">Pick a type</string>
+    <string name="form_second_color_error">Pick a second color</string>
     <string name="form_seasons_error">Pick at least one season</string>
 
     <string name="outfits_day">Day</string>
@@ -316,6 +319,11 @@
     <string name="fit_loose">Loose</string>
     <string name="fit_oversized">Oversized</string>
 
+    <string name="pattern_plain">Plain</string>
+    <string name="pattern_striped">Striped</string>
+    <string name="pattern_checked">Checked</string>
+    <string name="pattern_graphic">Graphic</string>
+    <string name="pattern_all_over">All-over pattern</string>
     <string name="material_cotton">Cotton</string>
     <string name="material_linen">Linen</string>
     <string name="material_wool">Wool</string>

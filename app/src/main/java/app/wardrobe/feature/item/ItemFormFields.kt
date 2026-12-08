@@ -1,5 +1,6 @@
 package app.wardrobe.feature.item
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -41,6 +42,7 @@ import app.wardrobe.domain.model.Fit
 import app.wardrobe.domain.model.Garment
 import app.wardrobe.domain.model.ItemColor
 import app.wardrobe.domain.model.Material
+import app.wardrobe.domain.model.Pattern
 import app.wardrobe.domain.model.Season
 import app.wardrobe.domain.model.Warmth
 import app.wardrobe.ui.components.ColorSwatch
@@ -105,14 +107,8 @@ fun ItemFormFields(
             ),
         )
 
-        // The type is near the top, so a failed save scrolls it back into view to show its error.
         val typeError = form.showErrors && form.garmentError
-        val typeRequester = remember { BringIntoViewRequester() }
-        LaunchedEffect(typeError) { if (typeError) typeRequester.bringIntoView() }
-        Column(
-            modifier = Modifier.bringIntoViewRequester(typeRequester),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
+        ScrollToError(R.string.form_type_error.takeIf { typeError }) {
             Section(stringResource(R.string.item_type)) {
                 Garment.entries.forEach { garment ->
                     val selected = garment == form.garment
@@ -128,13 +124,6 @@ fun ItemFormFields(
                     )
                 }
             }
-            if (typeError) {
-                Text(
-                    text = stringResource(R.string.form_type_error),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
         }
 
         Section(stringResource(R.string.item_color)) {
@@ -146,6 +135,33 @@ fun ItemFormFields(
                     leadingIcon = { ColorSwatch(color) },
                     trailingIcon = if (color == form.suggestion?.color) chipIcon(R.drawable.ic_auto_awesome) else null,
                 )
+            }
+        }
+
+        Section(stringResource(R.string.item_pattern)) {
+            Pattern.entries.forEach { pattern ->
+                FilterChip(
+                    selected = pattern == form.pattern,
+                    onClick = { onChange(ItemFormChange.SetPattern(pattern)) },
+                    label = { Text(stringResource(pattern.label())) },
+                )
+            }
+        }
+
+        if (form.pattern != Pattern.PLAIN) {
+            // A missing type scrolls first. This follows once the type is picked.
+            val secondColorError = form.showErrors && form.secondColorError && !typeError
+            ScrollToError(R.string.form_second_color_error.takeIf { secondColorError }) {
+                Section(stringResource(R.string.item_second_color)) {
+                    ItemColor.entries.filter { it != form.color }.forEach { color ->
+                        FilterChip(
+                            selected = color == form.secondColor,
+                            onClick = { onChange(ItemFormChange.SetSecondColor(color)) },
+                            label = { Text(stringResource(color.label())) },
+                            leadingIcon = { ColorSwatch(color) },
+                        )
+                    }
+                }
             }
         }
 
@@ -202,6 +218,29 @@ fun ItemFormFields(
         if (form.showErrors && form.seasonsError) {
             Text(
                 text = stringResource(R.string.form_seasons_error),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+    }
+}
+
+/**
+ * [content] with the [error] under it, if there is one. The form is longer than the screen, so when a failed save
+ * brings the error up, this scrolls it into view.
+ */
+@Composable
+private fun ScrollToError(@StringRes error: Int?, content: @Composable () -> Unit) {
+    val requester = remember { BringIntoViewRequester() }
+    LaunchedEffect(error) { if (error != null) requester.bringIntoView() }
+    Column(
+        modifier = Modifier.bringIntoViewRequester(requester),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        content()
+        if (error != null) {
+            Text(
+                text = stringResource(error),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
             )

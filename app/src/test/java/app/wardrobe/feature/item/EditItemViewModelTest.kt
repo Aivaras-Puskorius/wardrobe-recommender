@@ -7,6 +7,7 @@ import app.wardrobe.domain.model.Fit
 import app.wardrobe.domain.model.Garment
 import app.wardrobe.domain.model.ItemColor
 import app.wardrobe.domain.model.Material
+import app.wardrobe.domain.model.Pattern
 import app.wardrobe.domain.model.Season
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -123,6 +124,23 @@ class EditItemViewModelTest {
     fun changingTheGarmentKeepsTheSavedWarmth() {
         viewModel.update(ItemFormChange.SetGarment(Garment.SWEATER))
         assertEquals(tee.warmth, editing().form.warmth)
+    }
+
+    /** A saved pattern counts as picked, like material and warmth, so a new type keeps it. */
+    @Test
+    fun editingKeepsThePatternAndSecondColor() = runTest {
+        val striped = tee.copy(id = "striped", pattern = Pattern.STRIPED, secondColor = ItemColor.RED)
+        val edit = editorFor(striped)
+        assertEquals(striped, edit.form().toItem(striped.id))
+        edit.update(ItemFormChange.SetGarment(Garment.FLANNEL_SHIRT))
+        assertEquals(striped.copy(garment = Garment.FLANNEL_SHIRT), edit.save())
+    }
+
+    @Test
+    fun saveStoresANewPattern() = runTest {
+        viewModel.update(ItemFormChange.SetPattern(Pattern.GRAPHIC))
+        viewModel.update(ItemFormChange.SetSecondColor(ItemColor.TEAL))
+        assertEquals(tee.copy(pattern = Pattern.GRAPHIC, secondColor = ItemColor.TEAL), viewModel.save())
     }
 
     @Test

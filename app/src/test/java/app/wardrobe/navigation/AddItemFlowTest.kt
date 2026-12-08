@@ -8,6 +8,7 @@ import androidx.activity.result.ActivityResultRegistryOwner
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.hasScrollAction
@@ -19,6 +20,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeUp
 import androidx.core.app.ActivityOptionsCompat
 import androidx.core.content.FileProvider
@@ -27,12 +29,14 @@ import app.wardrobe.data.PhotoStore
 import app.wardrobe.data.SampleData
 import app.wardrobe.domain.model.ItemColor
 import app.wardrobe.domain.model.ItemSuggestion
+import app.wardrobe.domain.model.Pattern
 import app.wardrobe.ui.theme.WardrobeTheme
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import java.io.File
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -176,6 +180,27 @@ class AddItemFlowTest {
         composeRule.onNodeWithText("Shorts").performClick()
         composeRule.onNodeWithText("Save to wardrobe").performClick()
         composeRule.onNodeWithText("Navy shorts added").assertIsDisplayed()
+    }
+
+    /** The second color row comes and goes with the pattern, and a failed save scrolls back to it. */
+    @Test
+    fun aPatternedItemNeedsASecondColor() {
+        composeRule.onNodeWithText("Take a photo").performClick()
+        composeRule.onNodeWithText("Second color").assertDoesNotExist()
+        composeRule.onNodeWithText("Striped").performScrollTo().performClick()
+        composeRule.onNodeWithText("Autumn").performScrollTo().performClick()
+        composeRule.onNode(hasScrollAction()).performTouchInput { repeat(4) { swipeDown() } }
+        composeRule.onNodeWithText("Second color").assertIsNotDisplayed()
+        composeRule.onNodeWithText("Save to wardrobe").performClick()
+        composeRule.onNodeWithText("Pick a second color").assertIsDisplayed()
+
+        // The main color isn't offered again. Black is in both rows, and the second one is the second color.
+        composeRule.onAllNodesWithText("Green").assertCountEquals(1)
+        composeRule.onAllNodesWithText("Black")[1].performScrollTo().performClick()
+        composeRule.onNodeWithText("Pick a second color").assertDoesNotExist()
+        composeRule.onNodeWithText("Save to wardrobe").performClick()
+        composeRule.onNodeWithText("Green sweater added").assertIsDisplayed()
+        assertEquals(Pattern.STRIPED to ItemColor.BLACK, savedSweater().let { it.pattern to it.secondColor })
     }
 
     @Test

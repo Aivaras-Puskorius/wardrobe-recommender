@@ -2,15 +2,22 @@ package app.wardrobe.feature.item
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performScrollTo
 import app.wardrobe.domain.model.Fit
 import app.wardrobe.domain.model.Garment
 import app.wardrobe.domain.model.ItemColor
 import app.wardrobe.domain.model.ItemSuggestion
 import app.wardrobe.domain.model.Material
+import app.wardrobe.domain.model.Pattern
+import app.wardrobe.domain.model.Season
 import app.wardrobe.domain.model.Warmth
 import app.wardrobe.testing.captureInTheme
 import app.wardrobe.testing.captureScreenInTheme
+import app.wardrobe.ui.theme.WardrobeTheme
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
+import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -68,6 +75,15 @@ class AddItemScreenshotTest {
     @Test
     fun suggestionDark() = composeRule.captureInTheme(darkTheme = true) {
         AddItem(AddItemStep.Details(suggested))
+    }
+
+    /** The pattern and second color rows, with the error a failed save shows. */
+    @Test
+    fun secondColorMissing() {
+        val form = suggested.copy(pattern = Pattern.STRIPED, seasons = setOf(Season.WINTER), showErrors = true)
+        composeRule.setContent { WardrobeTheme { AddItem(AddItemStep.Details(form)) } }
+        composeRule.onNodeWithText("Pick a second color").performScrollTo()
+        composeRule.onRoot().captureRoboImage()
     }
 
     @Test

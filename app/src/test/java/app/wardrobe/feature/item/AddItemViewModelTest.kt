@@ -9,6 +9,7 @@ import app.wardrobe.domain.model.Garment
 import app.wardrobe.domain.model.ItemColor
 import app.wardrobe.domain.model.ItemSuggestion
 import app.wardrobe.domain.model.Material
+import app.wardrobe.domain.model.Pattern
 import app.wardrobe.domain.model.Season
 import app.wardrobe.domain.model.Warmth
 import kotlinx.coroutines.Dispatchers
@@ -224,6 +225,67 @@ class AddItemViewModelTest {
             viewModel.update(ItemFormChange.SetGarment(garment))
             assertEquals(garment.name, defaults, Triple(garment.category, form().material, form().warmth))
         }
+    }
+
+    /** T62: a flannel shirt starts checked, and the pattern follows the type until the user picks one. */
+    @Test
+    fun thePatternFollowsTheTypeUntilPicked() {
+        viewModel.recognizePhoto(PHOTO)
+        assertEquals(Pattern.PLAIN, form().pattern)
+        viewModel.update(ItemFormChange.SetGarment(Garment.FLANNEL_SHIRT))
+        assertEquals(Pattern.CHECKED, form().pattern)
+        viewModel.update(ItemFormChange.SetGarment(Garment.SHIRT))
+        assertEquals(Pattern.PLAIN, form().pattern)
+        viewModel.update(ItemFormChange.SetPattern(Pattern.STRIPED))
+        viewModel.update(ItemFormChange.SetGarment(Garment.FLANNEL_SHIRT))
+        assertEquals(Pattern.STRIPED, form().pattern)
+    }
+
+    /** T64. */
+    @Test
+    fun saveRejectsAPatternWithoutASecondColor() = runTest {
+        viewModel.recognizePhoto(PHOTO)
+        viewModel.update(ItemFormChange.ToggleSeason(Season.WINTER))
+        viewModel.update(ItemFormChange.SetPattern(Pattern.STRIPED))
+
+        assertNull(viewModel.save())
+        assertTrue(form().secondColorError && form().showErrors)
+
+        viewModel.update(ItemFormChange.SetSecondColor(ItemColor.BLACK))
+        val saved = checkNotNull(viewModel.save())
+        assertEquals(Pattern.STRIPED to ItemColor.BLACK, saved.pattern to saved.secondColor)
+    }
+
+    /** T64: the second color waits in the form in case the pattern comes back, but a plain item is saved without it. */
+    @Test
+    fun aPlainItemHasNoSecondColor() = runTest {
+        viewModel.recognizePhoto(PHOTO)
+        viewModel.update(ItemFormChange.ToggleSeason(Season.WINTER))
+        viewModel.update(ItemFormChange.SetPattern(Pattern.STRIPED))
+        viewModel.update(ItemFormChange.SetSecondColor(ItemColor.BLACK))
+        viewModel.update(ItemFormChange.SetPattern(Pattern.PLAIN))
+        assertEquals(ItemColor.BLACK, form().secondColor)
+        assertNull(checkNotNull(viewModel.save()).secondColor)
+    }
+
+    /** The two colors differ, so making the second one the main one swaps them. */
+    @Test
+    fun pickingTheSecondColorAsTheMainOneSwapsThem() {
+        viewModel.recognizePhoto(PHOTO)
+        viewModel.update(ItemFormChange.SetPattern(Pattern.STRIPED))
+        viewModel.update(ItemFormChange.SetSecondColor(ItemColor.BLACK))
+        viewModel.update(ItemFormChange.SetColor(ItemColor.BLACK))
+        assertEquals(ItemColor.BLACK to ItemColor.GREEN, form().color to form().secondColor)
+    }
+
+    /** Try with my clothes needs only a type, so a pattern without its second color is fine there. */
+    @Test
+    fun theItemToTryHasItsPattern() {
+        viewModel.recognizePhoto(PHOTO)
+        viewModel.update(ItemFormChange.SetPattern(Pattern.CHECKED))
+        assertEquals(Pattern.CHECKED to null, viewModel.itemToTry()?.let { it.pattern to it.secondColor })
+        viewModel.update(ItemFormChange.SetSecondColor(ItemColor.RED))
+        assertEquals(Pattern.CHECKED to ItemColor.RED, viewModel.itemToTry()?.let { it.pattern to it.secondColor })
     }
 
     @Test

@@ -5,6 +5,7 @@ import app.wardrobe.domain.model.Fit
 import app.wardrobe.domain.model.Garment
 import app.wardrobe.domain.model.ItemColor
 import app.wardrobe.domain.model.Material
+import app.wardrobe.domain.model.Pattern
 import app.wardrobe.domain.model.Warmth
 import kotlinx.serialization.Serializable
 
@@ -48,6 +49,8 @@ data class StoreCheckRoute(
     val fit: Fit,
     val warmth: Warmth,
     val photo: String?,
+    val pattern: Pattern,
+    val secondColor: ItemColor?,
 ) : NavKey
 
 /** The garments and colors that would widen the wardrobe, from the Wardrobe tab. */

@@ -138,7 +138,10 @@ fun WardrobeApp(container: AppContainer) {
                 onTry = { item ->
                     val name = item.name.ifBlank { defaultItemName(item.garment, item.color) }
                     navigator.navigate(
-                        StoreCheckRoute(name, item.garment, item.color, item.material, item.fit, item.warmth, item.photo),
+                        StoreCheckRoute(
+                            name, item.garment, item.color, item.material, item.fit, item.warmth, item.photo, item.pattern,
+                            item.secondColor,
+                        ),
                     )
                 },
             )
@@ -156,6 +159,8 @@ fun WardrobeApp(container: AppContainer) {
                         warmth = route.warmth,
                         seasons = emptySet(),
                         photo = route.photo,
+                        pattern = route.pattern,
+                        secondColor = route.secondColor,
                     )
                     StoreCheckViewModel(container.wardrobeRepository, item)
                 },

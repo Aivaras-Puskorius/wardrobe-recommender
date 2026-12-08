@@ -9,6 +9,7 @@ import app.wardrobe.domain.model.Fit
 import app.wardrobe.domain.model.Garment
 import app.wardrobe.domain.model.ItemColor
 import app.wardrobe.domain.model.ItemSuggestion
+import app.wardrobe.domain.model.Pattern
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
@@ -106,6 +107,7 @@ class AddItemViewModel(
                     warmthEditedByUser = false,
                     seasons = emptySet(),
                     photo = photo,
+                    pattern = garment?.defaultPattern ?: Pattern.PLAIN,
                     suggestion = suggestion.takeIf { it.garment != null || it.color != null || it.material != null },
                 ),
             )
