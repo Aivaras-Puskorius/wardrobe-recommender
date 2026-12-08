@@ -77,6 +77,21 @@ class AddItemScreenshotTest {
         AddItem(AddItemStep.Details(suggested))
     }
 
+    /** Recognition also suggested the pattern, the second color and the material. */
+    @Test
+    fun patternSuggestion() {
+        val form = suggested.copy(
+            pattern = Pattern.STRIPED,
+            secondColor = ItemColor.CREAM,
+            suggestion = ItemSuggestion(
+                Garment.SWEATER, ItemColor.GREEN, Material.WOOL, Pattern.STRIPED, ItemColor.CREAM,
+            ),
+        )
+        composeRule.setContent { WardrobeTheme { AddItem(AddItemStep.Details(form)) } }
+        composeRule.onNodeWithText("Material").performScrollTo()
+        composeRule.onRoot().captureRoboImage()
+    }
+
     /** The pattern and second color rows, with the error a failed save shows. */
     @Test
     fun secondColorMissing() {

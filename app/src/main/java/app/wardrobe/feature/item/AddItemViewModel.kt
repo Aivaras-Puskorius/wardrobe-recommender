@@ -107,8 +107,10 @@ class AddItemViewModel(
                     warmthEditedByUser = false,
                     seasons = emptySet(),
                     photo = photo,
-                    pattern = garment?.defaultPattern ?: Pattern.PLAIN,
-                    suggestion = suggestion.takeIf { it.garment != null || it.color != null || it.material != null },
+                    pattern = suggestion.pattern ?: garment?.defaultPattern ?: Pattern.PLAIN,
+                    patternEditedByUser = suggestion.pattern != null,
+                    secondColor = suggestion.secondColor,
+                    suggestion = suggestion.takeIf { it != ItemSuggestion(garment = null, color = null) },
                 ),
             )
         }

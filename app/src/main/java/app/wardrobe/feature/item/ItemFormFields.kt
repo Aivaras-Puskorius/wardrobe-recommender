@@ -144,6 +144,7 @@ fun ItemFormFields(
                     selected = pattern == form.pattern,
                     onClick = { onChange(ItemFormChange.SetPattern(pattern)) },
                     label = { Text(stringResource(pattern.label())) },
+                    trailingIcon = if (pattern == form.suggestion?.pattern) chipIcon(R.drawable.ic_auto_awesome) else null,
                 )
             }
         }
@@ -159,6 +160,8 @@ fun ItemFormFields(
                             onClick = { onChange(ItemFormChange.SetSecondColor(color)) },
                             label = { Text(stringResource(color.label())) },
                             leadingIcon = { ColorSwatch(color) },
+                            trailingIcon =
+                                if (color == form.suggestion?.secondColor) chipIcon(R.drawable.ic_auto_awesome) else null,
                         )
                     }
                 }

@@ -324,6 +324,45 @@ class AddItemViewModelTest {
         assertEquals(Material.WOOL, form().material)
     }
 
+    private val stripedTop =
+        ItemSuggestion(Garment.LONG_SLEEVE, ItemColor.RED, Material.COTTON, Pattern.STRIPED, ItemColor.BLACK)
+
+    @Test
+    fun aSuggestedPatternAndSecondColorFillTheForm() = runTest {
+        nextSuggestion = stripedTop
+        viewModel.recognizePhoto(PHOTO)
+        assertEquals(Pattern.STRIPED to ItemColor.BLACK, form().pattern to form().secondColor)
+        assertEquals(stripedTop, form().suggestion)
+
+        viewModel.update(ItemFormChange.ToggleSeason(Season.AUTUMN))
+        val saved = viewModel.save()
+        assertEquals(Pattern.STRIPED to ItemColor.BLACK, saved?.pattern to saved?.secondColor)
+    }
+
+    @Test
+    fun aSuggestedPatternStaysWhenTheUserCorrectsTheType() {
+        nextSuggestion = stripedTop
+        viewModel.recognizePhoto(PHOTO)
+        viewModel.update(ItemFormChange.SetGarment(Garment.SWEATER))
+        assertEquals(Pattern.STRIPED to ItemColor.BLACK, form().pattern to form().secondColor)
+    }
+
+    @Test
+    fun aSuggestedPlainPatternReplacesTheGarmentDefault() {
+        nextSuggestion = ItemSuggestion(Garment.FLANNEL_SHIRT, ItemColor.RED, pattern = Pattern.PLAIN)
+        viewModel.recognizePhoto(PHOTO)
+        assertEquals(Pattern.PLAIN, form().pattern)
+    }
+
+    @Test
+    fun withoutASuggestedPatternItFollowsTheGarment() {
+        nextSuggestion = ItemSuggestion(Garment.SHIRT, ItemColor.RED)
+        viewModel.recognizePhoto(PHOTO)
+        assertEquals(Pattern.PLAIN, form().pattern)
+        viewModel.update(ItemFormChange.SetGarment(Garment.FLANNEL_SHIRT))
+        assertEquals(Pattern.CHECKED, form().pattern)
+    }
+
     @Test
     fun theFormKeepsThePhoto() {
         viewModel.recognizePhoto(PHOTO)

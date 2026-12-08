@@ -19,7 +19,8 @@ import app.wardrobe.domain.model.Warmth
  * @param nameEditedByUser false while [name] is the generated default, which then follows garment and color changes.
  * @param materialEditedByUser false while [material] is the garment's default, which then follows garment changes.
  * @param warmthEditedByUser the same for [warmth].
- * @param patternEditedByUser the same for [pattern].
+ * @param patternEditedByUser the same for [pattern]. Also true when recognition suggested it, because correcting the type
+ *   says nothing about the pattern.
  * @param secondColor never the same as [color]. It counts only while [pattern] isn't plain.
  * @param suggestion what recognition proposed, shown next to the matching choices.
  * @param showErrors becomes true after a failed save, so errors don't show before the user tries.
