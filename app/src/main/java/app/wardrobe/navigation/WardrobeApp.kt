@@ -63,9 +63,11 @@ import app.wardrobe.feature.outfits.OutfitGeneratorScreen
 import app.wardrobe.feature.outfits.OutfitGeneratorViewModel
 import app.wardrobe.feature.outfits.OutfitResultsScreen
 import app.wardrobe.feature.outfits.OutfitResultsViewModel
+import app.wardrobe.feature.settings.ExportViewModel
 import app.wardrobe.feature.settings.LocationScreen
 import app.wardrobe.feature.settings.LocationViewModel
 import app.wardrobe.feature.settings.SettingsScreen
+import app.wardrobe.feature.settings.exportActions
 import app.wardrobe.feature.taste.TasteProfileScreen
 import app.wardrobe.feature.taste.TasteProfileViewModel
 import app.wardrobe.feature.wardrobe.WardrobeScreen
@@ -225,6 +227,7 @@ fun WardrobeApp(container: AppContainer) {
             val themeMode by container.theme.mode.collectAsStateWithLifecycle()
             val place by container.weather.place.collectAsStateWithLifecycle()
             val items by container.wardrobeRepository.items.collectAsStateWithLifecycle(initialValue = emptyList())
+            val exportActions = exportActions(viewModel { ExportViewModel(container.export) })
             SettingsScreen(
                 themeMode = themeMode,
                 onThemeModeChange = container.theme::choose,
@@ -233,6 +236,8 @@ fun WardrobeApp(container: AppContainer) {
                 onOpenTasteProfile = { navigator.navigate(TasteProfileRoute) },
                 sampleItemCount = items.count(SampleData::isSample),
                 onRemoveSampleItems = { scope.launch { container.wardrobeRepository.removeSampleItems() } },
+                onExport = exportActions.export,
+                onImport = exportActions.import,
                 versionName = versionName,
             )
         }

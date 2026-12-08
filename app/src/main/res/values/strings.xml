@@ -188,6 +188,35 @@
     <string name="settings_remove_samples_action">Remove</string>
     <string name="settings_taste_profile">Taste profile</string>
     <string name="settings_taste_profile_body">What your likes and dislikes teach the app about your style.</string>
+    <string name="settings_backup">Backup</string>
+    <string name="settings_export">Export wardrobe</string>
+    <string name="settings_export_body">Save your items, photos and ratings as one file</string>
+    <string name="settings_import">Import wardrobe</string>
+    <string name="settings_import_body">Add the items from an exported file</string>
+    <string name="export_working">Exporting…</string>
+    <string name="import_working">Importing…</string>
+    <string name="export_keep_open">Keep the app open.</string>
+    <string name="export_done">Wardrobe exported</string>
+    <plurals name="export_done_body">
+        <item quantity="one">%d item is in the file, with its photos and ratings.</item>
+        <item quantity="other">%d items are in the file, with their photos and ratings.</item>
+    </plurals>
+    <string name="export_failed">Export failed</string>
+    <string name="export_failed_body">The file couldn\'t be written. Check that there is enough free space, then try again.</string>
+    <string name="import_done">Wardrobe imported</string>
+    <plurals name="import_added">
+        <item quantity="one">%d item added.</item>
+        <item quantity="other">%d items added.</item>
+    </plurals>
+    <string name="import_nothing_new">Nothing new.</string>
+    <plurals name="import_already_here">
+        <item quantity="one">%d item was already here and stayed as it is.</item>
+        <item quantity="other">%d items were already here and stayed as they are.</item>
+    </plurals>
+    <string name="import_failed">Import failed</string>
+    <string name="import_not_an_export">That file isn\'t a Clankdrobe export.</string>
+    <string name="import_from_newer_app">That file comes from a newer version of Clankdrobe. Update the app first.</string>
+    <string name="import_damaged">The file couldn\'t be read to its end, so nothing was added. Get a fresh copy of it and try again.</string>
     <string name="settings_about">About</string>
     <string name="settings_about_body">Version %1$s. Outfit suggestions from the clothes you own.</string>
 

@@ -44,8 +44,8 @@ import app.wardrobe.ui.components.DestructiveButton
 import app.wardrobe.ui.theme.ThemeMode
 
 /**
- * The Settings tab: theme choice, the forecast's place, the taste profile, removing the sample items while any are
- * left ([sampleItemCount]), and app information. [confirmRemovalInitially] lets screenshot tests open the dialog.
+ * The Settings tab: theme choice, the forecast's place, the taste profile, export and import, removing the sample items
+ * while any are left ([sampleItemCount]), and app information. [confirmRemovalInitially] lets screenshot tests open the dialog.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -57,6 +57,8 @@ fun SettingsScreen(
     onOpenTasteProfile: () -> Unit,
     sampleItemCount: Int,
     onRemoveSampleItems: () -> Unit,
+    onExport: () -> Unit,
+    onImport: () -> Unit,
     versionName: String,
     modifier: Modifier = Modifier,
     confirmRemovalInitially: Boolean = false,
@@ -118,6 +120,22 @@ fun SettingsScreen(
                     colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                 )
             }
+            Section(stringResource(R.string.settings_backup)) {
+                Column {
+                    ActionRow(
+                        icon = R.drawable.ic_file_save,
+                        title = stringResource(R.string.settings_export),
+                        body = stringResource(R.string.settings_export_body),
+                        onClick = onExport,
+                    )
+                    ActionRow(
+                        icon = R.drawable.ic_file_open,
+                        title = stringResource(R.string.settings_import),
+                        body = stringResource(R.string.settings_import_body),
+                        onClick = onImport,
+                    )
+                }
+            }
             if (sampleItemCount > 0) {
                 Section(stringResource(R.string.tab_wardrobe)) {
                     ListItem(
@@ -177,6 +195,17 @@ private fun Section(title: String, content: @Composable () -> Unit) {
             content()
         }
     }
+}
+
+@Composable
+private fun ActionRow(@DrawableRes icon: Int, title: String, body: String, onClick: () -> Unit) {
+    ListItem(
+        headlineContent = { Text(title) },
+        supportingContent = { Text(body) },
+        leadingContent = { Icon(painterResource(icon), contentDescription = null) },
+        modifier = Modifier.clickable(onClick = onClick),
+        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+    )
 }
 
 @Composable
