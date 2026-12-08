@@ -11,8 +11,8 @@ import org.json.JSONObject
 /**
  * What the app asks Gemini Nano about a picture of one item.
  *
- * On the S25 (2026-12-08), with the cut-outs of 50 real clothes, its answers had the right type for 48, the right main
- * color for 38, the right pattern for 45 and the right material for 39.
+ * On the S25 (2026-12-08), from photos of 50 real clothes, the app suggested the right type for 47, the right main color
+ * for 37, the right pattern for 46 and the right material for 39. The app's own models got 32 types and 37 colors.
  *
  * WARN: those numbers hold for these exact words. Try any change on real photos first. A type, color, pattern or
  * material added to the app must be added here too, which NanoAnswerTest checks.
