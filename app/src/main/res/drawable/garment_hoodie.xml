@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placeholder garment illustration. The white fill takes the item's color when drawn with a Modulate tint. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp"
+    android:height="100dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M36,21 C32,9 41,5 50,5 C59,5 68,9 64,21 L78,25 L86,37 L91,72 L81,74 L74,46 L73,86 L27,86 L26,46 L19,74 L9,72 L14,37 L22,25 Z"
+        android:strokeColor="#3B3631"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2.5" />
+    <path
+        android:pathData="M36,21 C40,30 46,33 50,33 C54,33 60,30 64,21 M41,20 C39,12 45,10 50,10 C55,10 61,12 59,20 C57,25 53,28 50,28 C47,28 43,25 41,20 Z M46,32.5 L45,44 M54,32.5 L55,44 M39,60 L61,60 L67,76 L33,76 Z M27,81 L73,81 M10,66 L20,68 M90,66 L80,68"
+        android:strokeColor="#3B3631"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.8" />
+</vector>

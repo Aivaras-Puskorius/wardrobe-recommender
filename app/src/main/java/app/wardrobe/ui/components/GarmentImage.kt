@@ -49,8 +49,14 @@ fun GarmentImage(
 @DrawableRes
 private fun Garment.drawableRes(): Int = when (this) {
     Garment.T_SHIRT -> R.drawable.garment_t_shirt
+    Garment.TANK_TOP -> R.drawable.garment_tank_top
+    Garment.POLO -> R.drawable.garment_polo
     Garment.LONG_SLEEVE -> R.drawable.garment_long_sleeve
     Garment.SHIRT -> R.drawable.garment_shirt
+    Garment.FLANNEL_SHIRT -> R.drawable.garment_flannel_shirt
+    Garment.TURTLENECK -> R.drawable.garment_turtleneck
+    Garment.SWEATSHIRT -> R.drawable.garment_sweatshirt
+    Garment.HOODIE -> R.drawable.garment_hoodie
     Garment.SWEATER -> R.drawable.garment_sweater
     Garment.JEANS -> R.drawable.garment_jeans
     Garment.TROUSERS -> R.drawable.garment_trousers
@@ -61,6 +67,7 @@ private fun Garment.drawableRes(): Int = when (this) {
     Garment.SHOES -> R.drawable.garment_shoes
     Garment.BOOTS -> R.drawable.garment_boots
     Garment.JACKET -> R.drawable.garment_jacket
+    Garment.FLEECE -> R.drawable.garment_fleece
     Garment.COAT -> R.drawable.garment_coat
 }
 

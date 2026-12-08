@@ -220,7 +220,7 @@ object OutfitEngine {
         }
         val wool = items.filter { it.material == Material.WOOL }
         if (day.minTemperatureC < COOL_LOW && wool.isNotEmpty()) terms += ScoreTerm(Reason.WARM_WOOL, 1, wool)
-        if (day.maxTemperatureC >= WARM_HIGH && top.material in COOL_FABRICS) {
+        if (day.maxTemperatureC >= WARM_HIGH && top.material in COOL_FABRICS && top.garment !in WARM_STYLES) {
             terms += ScoreTerm(Reason.COOL_FABRIC, 1, listOf(top))
         }
         colorTerm(indoor, accents)?.let { terms += it }
@@ -299,6 +299,10 @@ object OutfitEngine {
     private const val COMPLEMENTARY_MIN = 125.0
     private val RAIN_FOOTWEAR = setOf(Material.LEATHER, Material.WATERPROOF)
     private val COOL_FABRICS = setOf(Material.COTTON, Material.LINEN)
+
+    /** Tops too warm in style to be praised as cool, even in cotton or linen (docs/ENGINE.md section 17.4). */
+    private val WARM_STYLES = setOf(Garment.FLANNEL_SHIRT, Garment.TURTLENECK, Garment.SWEATSHIRT, Garment.HOODIE)
+
     private val ROOMY = setOf(Fit.LOOSE, Fit.OVERSIZED)
 }
 

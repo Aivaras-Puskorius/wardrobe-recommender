@@ -31,8 +31,14 @@ enum class Category { TOP, BOTTOM, FOOTWEAR, OUTERWEAR }
  */
 enum class Garment(val category: Category, val defaultMaterial: Material, val defaultWarmth: Warmth) {
     T_SHIRT(Category.TOP, Material.COTTON, Warmth.LIGHT),
+    TANK_TOP(Category.TOP, Material.COTTON, Warmth.LIGHT),
+    POLO(Category.TOP, Material.COTTON, Warmth.LIGHT),
     LONG_SLEEVE(Category.TOP, Material.COTTON, Warmth.MEDIUM),
     SHIRT(Category.TOP, Material.COTTON, Warmth.MEDIUM),
+    FLANNEL_SHIRT(Category.TOP, Material.COTTON, Warmth.MEDIUM),
+    TURTLENECK(Category.TOP, Material.COTTON, Warmth.MEDIUM),
+    SWEATSHIRT(Category.TOP, Material.COTTON, Warmth.MEDIUM),
+    HOODIE(Category.TOP, Material.COTTON, Warmth.WARM),
     SWEATER(Category.TOP, Material.WOOL, Warmth.WARM),
     JEANS(Category.BOTTOM, Material.DENIM, Warmth.MEDIUM),
     TROUSERS(Category.BOTTOM, Material.COTTON, Warmth.MEDIUM),
@@ -43,6 +49,7 @@ enum class Garment(val category: Category, val defaultMaterial: Material, val de
     SHOES(Category.FOOTWEAR, Material.LEATHER, Warmth.MEDIUM),
     BOOTS(Category.FOOTWEAR, Material.LEATHER, Warmth.WARM),
     JACKET(Category.OUTERWEAR, Material.SYNTHETIC, Warmth.MEDIUM),
+    FLEECE(Category.OUTERWEAR, Material.SYNTHETIC, Warmth.MEDIUM),
     COAT(Category.OUTERWEAR, Material.WOOL, Warmth.WARM),
 }
 

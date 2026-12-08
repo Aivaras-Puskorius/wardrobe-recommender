@@ -24,8 +24,14 @@ fun Category.pluralLabel(): Int = when (this) {
 @StringRes
 fun Garment.label(): Int = when (this) {
     Garment.T_SHIRT -> R.string.garment_t_shirt
+    Garment.TANK_TOP -> R.string.garment_tank_top
+    Garment.POLO -> R.string.garment_polo
     Garment.LONG_SLEEVE -> R.string.garment_long_sleeve
     Garment.SHIRT -> R.string.garment_shirt
+    Garment.FLANNEL_SHIRT -> R.string.garment_flannel_shirt
+    Garment.TURTLENECK -> R.string.garment_turtleneck
+    Garment.SWEATSHIRT -> R.string.garment_sweatshirt
+    Garment.HOODIE -> R.string.garment_hoodie
     Garment.SWEATER -> R.string.garment_sweater
     Garment.JEANS -> R.string.garment_jeans
     Garment.TROUSERS -> R.string.garment_trousers
@@ -36,6 +42,7 @@ fun Garment.label(): Int = when (this) {
     Garment.SHOES -> R.string.garment_shoes
     Garment.BOOTS -> R.string.garment_boots
     Garment.JACKET -> R.string.garment_jacket
+    Garment.FLEECE -> R.string.garment_fleece
     Garment.COAT -> R.string.garment_coat
 }
 
@@ -43,8 +50,14 @@ fun Garment.label(): Int = when (this) {
 @StringRes
 fun Garment.pluralLabel(): Int = when (this) {
     Garment.T_SHIRT -> R.string.garments_t_shirt
+    Garment.TANK_TOP -> R.string.garments_tank_top
+    Garment.POLO -> R.string.garments_polo
     Garment.LONG_SLEEVE -> R.string.garments_long_sleeve
     Garment.SHIRT -> R.string.garments_shirt
+    Garment.FLANNEL_SHIRT -> R.string.garments_flannel_shirt
+    Garment.TURTLENECK -> R.string.garments_turtleneck
+    Garment.SWEATSHIRT -> R.string.garments_sweatshirt
+    Garment.HOODIE -> R.string.garments_hoodie
     Garment.SWEATER -> R.string.garments_sweater
     Garment.JEANS -> R.string.garments_jeans
     Garment.TROUSERS -> R.string.garments_trousers
@@ -55,6 +68,7 @@ fun Garment.pluralLabel(): Int = when (this) {
     Garment.SHOES -> R.string.garments_shoes
     Garment.BOOTS -> R.string.garments_boots
     Garment.JACKET -> R.string.garments_jacket
+    Garment.FLEECE -> R.string.garments_fleece
     Garment.COAT -> R.string.garments_coat
 }
 

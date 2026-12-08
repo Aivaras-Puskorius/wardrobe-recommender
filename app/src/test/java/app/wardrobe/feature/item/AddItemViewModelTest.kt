@@ -207,6 +207,25 @@ class AddItemViewModelTest {
         assertEquals(Category.FOOTWEAR, Garment.SHOES.category)
     }
 
+    /** T62: the types added for the real wardrobe, picked by hand (docs/ENGINE.md section 17.1). */
+    @Test
+    fun theNewTypesStartWithTheirDefaults() {
+        val expected = mapOf(
+            Garment.TANK_TOP to Triple(Category.TOP, Material.COTTON, Warmth.LIGHT),
+            Garment.POLO to Triple(Category.TOP, Material.COTTON, Warmth.LIGHT),
+            Garment.FLANNEL_SHIRT to Triple(Category.TOP, Material.COTTON, Warmth.MEDIUM),
+            Garment.TURTLENECK to Triple(Category.TOP, Material.COTTON, Warmth.MEDIUM),
+            Garment.SWEATSHIRT to Triple(Category.TOP, Material.COTTON, Warmth.MEDIUM),
+            Garment.HOODIE to Triple(Category.TOP, Material.COTTON, Warmth.WARM),
+            Garment.FLEECE to Triple(Category.OUTERWEAR, Material.SYNTHETIC, Warmth.MEDIUM),
+        )
+        viewModel.recognizePhoto(PHOTO)
+        expected.forEach { (garment, defaults) ->
+            viewModel.update(ItemFormChange.SetGarment(garment))
+            assertEquals(garment.name, defaults, Triple(garment.category, form().material, form().warmth))
+        }
+    }
+
     @Test
     fun saveRejectsAnItemWithoutAType() = runTest {
         nextSuggestion = ItemSuggestion(garment = null, color = ItemColor.NAVY)

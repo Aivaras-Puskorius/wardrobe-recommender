@@ -433,6 +433,23 @@ class OutfitEngineTest {
         }
     }
 
+    /** T69: "Cotton breathes" would be wrong for warm styles, even in light cotton (docs/ENGINE.md section 17.4). */
+    @Test
+    fun t69WarmCottonStylesEarnNoCoolFabric() {
+        fun earnsCoolFabric(garment: Garment): Boolean {
+            val wardrobe = listOf(
+                summerItem("top", garment, ItemColor.WHITE, Warmth.LIGHT, Material.COTTON),
+                summerItem("shorts", Garment.SHORTS, ItemColor.BEIGE, Warmth.LIGHT),
+                summerItem("sneakers", Garment.SNEAKERS, ItemColor.BLACK, Warmth.LIGHT),
+            )
+            val outfit = suggest(wardrobe, "top", day(19, 26, CLEAR, 0, july)).outfits().single()
+            return outfit.terms.any { it.reason == Reason.COOL_FABRIC }
+        }
+        val warm = listOf(Garment.FLANNEL_SHIRT, Garment.TURTLENECK, Garment.SWEATSHIRT, Garment.HOODIE)
+        val tops = Garment.entries.filter { it.category == Category.TOP }
+        assertEquals(tops - warm.toSet(), tops.filter(::earnsCoolFabric))
+    }
+
     /** An outfit with its own top and shoes, so any two differ in two items besides the jeans, and one color term. */
     private fun handMade(name: String, reason: Reason?) = ScoredOutfit(
         listOf(item("white-tee").copy(id = "$name-top"), item("dark-jeans"), item("white-sneakers").copy(id = "$name-shoes")),
