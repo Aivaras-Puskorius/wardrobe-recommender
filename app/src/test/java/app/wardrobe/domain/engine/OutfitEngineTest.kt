@@ -75,7 +75,7 @@ class OutfitEngineTest {
             ItemColor.LIGHT_BLUE to (211 to 78), ItemColor.BLUE to (215 to 43), ItemColor.GREEN to (137 to 46),
             ItemColor.OLIVE to (65 to 45), ItemColor.YELLOW to (47 to 78), ItemColor.ORANGE to (26 to 61),
             ItemColor.RED to (359 to 42), ItemColor.BURGUNDY to (345 to 26), ItemColor.PINK to (348 to 75),
-            ItemColor.PURPLE to (269 to 39),
+            ItemColor.PURPLE to (269 to 39), ItemColor.TEAL to (180 to 53),
         )
         assertEquals(
             expected,

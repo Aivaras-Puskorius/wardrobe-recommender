@@ -85,6 +85,7 @@ fun ItemColor.label(): Int = when (this) {
     ItemColor.DENIM -> R.string.color_denim
     ItemColor.LIGHT_BLUE -> R.string.color_light_blue
     ItemColor.BLUE -> R.string.color_blue
+    ItemColor.TEAL -> R.string.color_teal
     ItemColor.GREEN -> R.string.color_green
     ItemColor.OLIVE -> R.string.color_olive
     ItemColor.YELLOW -> R.string.color_yellow

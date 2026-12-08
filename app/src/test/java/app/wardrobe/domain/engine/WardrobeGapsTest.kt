@@ -23,10 +23,12 @@ import app.wardrobe.domain.model.ItemColor.ORANGE
 import app.wardrobe.domain.model.ItemColor.PINK
 import app.wardrobe.domain.model.ItemColor.PURPLE
 import app.wardrobe.domain.model.ItemColor.RED
+import app.wardrobe.domain.model.ItemColor.TEAL
 import app.wardrobe.domain.model.ItemColor.WHITE
 import app.wardrobe.domain.model.ItemColor.YELLOW
 import app.wardrobe.domain.model.Season
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -75,6 +77,13 @@ class WardrobeGapsTest {
         assertTrue(Garment.BOOTS to CREAM in candidates)
     }
 
+    /** T63: teal is an accent of its own, so owning another color never hides it. */
+    @Test
+    fun tealIsNearNoOtherColor() {
+        assertFalse(TEAL.isNeutral)
+        assertEquals(listOf(TEAL), ItemColor.entries.filter { WardrobeGaps.near(it, TEAL) })
+    }
+
     /** Seasons play no part (user, 2026-11-21): an all-year wardrobe gets the same rows. */
     @Test
     fun seasonsDoNotChangeTheResult() {
@@ -106,7 +115,7 @@ class WardrobeGapsTest {
                     Gap(Garment.JEANS, listOf(YELLOW, PINK), goesWith = 8, itemDays = 25),
                     Gap(
                         Garment.COAT,
-                        listOf(LIGHT_BLUE, BLUE, GREEN, OLIVE, YELLOW, ORANGE, RED, BURGUNDY, PINK, PURPLE),
+                        listOf(LIGHT_BLUE, BLUE, TEAL, GREEN, OLIVE, YELLOW, ORANGE, RED, BURGUNDY, PINK, PURPLE),
                         goesWith = 8,
                         itemDays = 13,
                     ),

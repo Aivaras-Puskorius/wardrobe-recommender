@@ -5,6 +5,8 @@ package app.wardrobe.domain.model
  *
  * [argb] is a representative swatch. [isNeutral] marks colors that pair with almost anything,
  * which the outfit rules treat differently from accent colors.
+ *
+ * WARN: Room saves colors by name, so add values but never rename or remove one. [Garment] says why.
  */
 enum class ItemColor(val argb: Long, val isNeutral: Boolean) {
     WHITE(0xFFF4F2EE, isNeutral = true),
@@ -18,6 +20,7 @@ enum class ItemColor(val argb: Long, val isNeutral: Boolean) {
     DENIM(0xFF4B6585, isNeutral = true),
     LIGHT_BLUE(0xFFA8C3DF, isNeutral = false),
     BLUE(0xFF3C67A5, isNeutral = false),
+    TEAL(0xFF2E8B8B, isNeutral = false),
     GREEN(0xFF3F7A50, isNeutral = false),
     OLIVE(0xFF6A6E3B, isNeutral = false),
     YELLOW(0xFFE0BE45, isNeutral = false),
