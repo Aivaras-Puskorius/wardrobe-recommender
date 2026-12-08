@@ -57,20 +57,27 @@ class MlKitRecognizer(private val context: Context) : Recognizer {
     // Low thresholds here, because garmentFromLabels applies each model's own threshold.
     private val standard = ImageLabeling.getClient(ImageLabelerOptions.Builder().setConfidenceThreshold(0.1f).build())
 
-    private val imageNet = ImageLabeling.getClient(
-        CustomImageLabelerOptions.Builder(LocalModel.Builder().setAssetFilePath(IMAGENET_MODEL).build())
-            .setConfidenceThreshold(0.1f)
-            .setMaxResultCount(10)
-            .build(),
-    )
+    // HACK: creating a custom labeler starts loading its model, and ML Kit's native code sometimes aborts the app when
+    // two load at once ("AnalyticsReceiver was already registered", 1 in 40 starts on the x86_64 emulator, 2026-12-08).
+    // So both wait for the first photo that needs them, and fromLabels finishes with one before it touches the other.
+    private val imageNet by lazy {
+        ImageLabeling.getClient(
+            CustomImageLabelerOptions.Builder(LocalModel.Builder().setAssetFilePath(IMAGENET_MODEL).build())
+                .setConfidenceThreshold(0.1f)
+                .setMaxResultCount(10)
+                .build(),
+        )
+    }
 
     /** Trained by tools/train_garment_model.py. It has no metadata, so its labels come from a file by index. */
-    private val clothes = ImageLabeling.getClient(
-        CustomImageLabelerOptions.Builder(LocalModel.Builder().setAssetFilePath(CLOTHES_MODEL).build())
-            .setConfidenceThreshold(0.1f)
-            .setMaxResultCount(3)
-            .build(),
-    )
+    private val clothes by lazy {
+        ImageLabeling.getClient(
+            CustomImageLabelerOptions.Builder(LocalModel.Builder().setAssetFilePath(CLOTHES_MODEL).build())
+                .setConfidenceThreshold(0.1f)
+                .setMaxResultCount(3)
+                .build(),
+        )
+    }
 
     private val clothesLabelNames: List<String> by lazy {
         context.assets.open(CLOTHES_LABELS).bufferedReader().use { it.readLines() }
