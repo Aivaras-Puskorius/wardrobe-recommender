@@ -5,6 +5,8 @@ import app.wardrobe.data.SampleData
 import app.wardrobe.domain.engine.Reason
 import app.wardrobe.domain.engine.ScoreTerm
 import app.wardrobe.domain.model.DayForecast
+import app.wardrobe.domain.model.ItemColor
+import app.wardrobe.domain.model.Pattern
 import app.wardrobe.domain.model.WeatherCondition
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
@@ -47,6 +49,79 @@ class WhyLinesTest {
         assertEquals(
             "The olive jacket is waterproof and the brown boots are leather, so both are ready for snow.",
             term.line(day(-1, 4, WeatherCondition.SNOW, 60)),
+        )
+    }
+
+    private fun patterned(id: String, pattern: Pattern, color: ItemColor, second: ItemColor?) =
+        items(id).single().copy(pattern = pattern, color = color, secondColor = second)
+
+    private val stripedSweater = patterned("cream-knit", Pattern.STRIPED, ItemColor.RED, ItemColor.BLACK)
+
+    private fun lines(vararg terms: ScoreTerm): List<String?> {
+        var lines = emptyList<String?>()
+        composeRule.setContent { lines = terms.map { it.whyLine(day(7, 14, WeatherCondition.PARTLY_CLOUDY, 10)) } }
+        composeRule.waitForIdle()
+        return lines
+    }
+
+    /** docs/ENGINE.md section 17.4: lines name a patterned item with both its colors. */
+    @Test
+    fun patternedItemsAreNamedWithBothColors() {
+        val items = listOf(
+            stripedSweater,
+            patterned("oxford-shirt", Pattern.CHECKED, ItemColor.RED, ItemColor.BLACK),
+            patterned("cream-knit", Pattern.GRAPHIC, ItemColor.BLACK, ItemColor.ORANGE),
+            patterned("oxford-shirt", Pattern.ALL_OVER, ItemColor.BLUE, ItemColor.LIGHT_BLUE),
+            // Try with my clothes can come before the second color is picked.
+            patterned("cream-knit", Pattern.STRIPED, ItemColor.RED, second = null),
+        )
+        assertEquals(
+            listOf(
+                "red and black striped sweater", "red and black checked shirt", "black sweater with orange graphics",
+                "blue and light blue patterned shirt", "red striped sweater",
+            ).map { "Light from the $it balances the darker pieces." },
+            lines(*items.map { ScoreTerm(Reason.LIGHT_DARK, 1, listOf(it)) }.toTypedArray()),
+        )
+    }
+
+    /** Section 17.4: when an accent comes from a pattern, color lines name the colors instead of the items. */
+    @Test
+    fun colorLinesNameAPatternsColors() {
+        val flame = patterned("cream-knit", Pattern.GRAPHIC, ItemColor.BLACK, ItemColor.TEAL)
+        fun jeans(color: ItemColor) = items("dark-jeans").single().copy(color = color)
+        assertEquals(
+            listOf(
+                "Teal is the only accent color, which keeps the look calm.",
+                "Red and burgundy are shades of one color, so they tie together.",
+                "Red and orange sit next to each other on the color wheel, so they blend.",
+                "Red and light blue contrast across the color wheel, so each stands out.",
+                "Black, white and denim are all neutrals, so they never clash.",
+            ),
+            lines(
+                ScoreTerm(Reason.SINGLE_ACCENT, 3, listOf(flame)),
+                ScoreTerm(Reason.TONAL, 2, listOf(stripedSweater, jeans(ItemColor.BURGUNDY))),
+                ScoreTerm(Reason.ANALOGOUS, 2, listOf(stripedSweater, jeans(ItemColor.ORANGE))),
+                ScoreTerm(Reason.COMPLEMENTARY, 2, listOf(stripedSweater, jeans(ItemColor.LIGHT_BLUE))),
+                ScoreTerm(Reason.NEUTRAL_BASE, 3, listOf(patterned("cream-knit", Pattern.STRIPED, ItemColor.BLACK, ItemColor.WHITE), jeans(ItemColor.DENIM))),
+            ),
+        )
+    }
+
+    /** T66: the verb fits one sweater and a pair of sneakers. */
+    @Test
+    fun pickUpLineNamesTheSharedColor() {
+        val sneakers = items("white-sneakers").single().copy(color = ItemColor.RED)
+        val knit = items("cream-knit").single().copy(color = ItemColor.RED)
+        val trousers = patterned("black-trousers", Pattern.CHECKED, ItemColor.GREY, ItemColor.RED)
+        assertEquals(
+            listOf(
+                "The red sneakers pick up the red in the striped sweater.",
+                "The red sweater picks up the red in the checked trousers.",
+            ),
+            lines(
+                ScoreTerm(Reason.PICKS_UP, 1, listOf(sneakers, stripedSweater)),
+                ScoreTerm(Reason.PICKS_UP, 1, listOf(knit, trousers)),
+            ),
         )
     }
 

@@ -9,6 +9,7 @@ import app.wardrobe.domain.model.Garment
 import app.wardrobe.domain.model.ItemColor
 import app.wardrobe.domain.model.Material
 import app.wardrobe.domain.model.OutfitRating
+import app.wardrobe.domain.model.Pattern
 import app.wardrobe.domain.model.Rating
 import app.wardrobe.domain.model.Rating.DISLIKED
 import app.wardrobe.domain.model.Rating.LIKED
@@ -431,6 +432,111 @@ class OutfitEngineTest {
                 assertTrue("$later vs $earlier", (later.toSet() - "dark-jeans" - earlier.toSet()).size >= 2)
             }
         }
+    }
+
+    // The patterned items of docs/ENGINE.md section 17.5, as docs/patterns_cases.py has them.
+    private val stripedSweater = ClothingItem(
+        "striped-sweater", "Striped sweater", Garment.SWEATER, ItemColor.RED, Material.WOOL, Fit.REGULAR, Warmth.WARM,
+        setOf(Season.AUTUMN, Season.WINTER), photo = null, Pattern.STRIPED, secondColor = ItemColor.BLACK,
+    )
+    private val flameSweater = stripedSweater.copy(
+        id = "flame-sweater", color = ItemColor.BLACK, pattern = Pattern.GRAPHIC, secondColor = ItemColor.TEAL,
+    )
+    private val redSneakers = item("white-sneakers").copy(id = "red-sneakers", color = ItemColor.RED)
+    private val checkedTrousers = ClothingItem(
+        "checked-trousers", "Checked trousers", Garment.TROUSERS, ItemColor.GREY, Material.COTTON, Fit.REGULAR,
+        Warmth.MEDIUM, setOf(Season.SPRING, Season.AUTUMN, Season.WINTER), photo = null, Pattern.CHECKED, ItemColor.BLACK,
+    )
+
+    /** T66, examples P1 and P3: a pattern's second color counts like any other. */
+    @Test
+    fun t66APatternsColorsBothCount() {
+        val expected = listOf(
+            listOf("beige-chinos", "black-sneakers", "denim-jacket"),
+            listOf("black-trousers", "white-sneakers", "denim-jacket"),
+            listOf("beige-chinos", "brown-boots", "olive-rain-jacket"),
+        )
+        for (sweater in listOf(stripedSweater, flameSweater)) {
+            val outfits = suggest(sample + sweater, sweater.id, coolDay).outfits()
+            assertEquals(expected.map { listOf(sweater.id) + it }, outfits.map { o -> o.items.map { it.id } })
+            assertEquals(listOf(6, 6, 5), outfits.map { it.score })
+            outfits.forEach { assertEquals(ScoreTerm(Reason.SINGLE_ACCENT, 3, listOf(sweater)), it.colorTerm) }
+        }
+        assertEquals(listOf(ItemColor.TEAL), ScoreTerm(Reason.SINGLE_ACCENT, 3, listOf(flameSweater)).accents)
+    }
+
+    /** T66, example P2: red sneakers pick up the red in the stripes, and the reason is shown. */
+    @Test
+    fun t66AnItemPicksUpAPatternsAccent() {
+        val outfits = suggest(sample + stripedSweater + redSneakers, "striped-sweater", coolDay).outfits()
+        assertEquals(
+            listOf(
+                listOf("striped-sweater", "beige-chinos", "red-sneakers", "denim-jacket"),
+                listOf("striped-sweater", "black-trousers", "white-sneakers", "denim-jacket"),
+                listOf("striped-sweater", "beige-chinos", "black-sneakers", "olive-rain-jacket"),
+            ),
+            outfits.map { o -> o.items.map { it.id } },
+        )
+        assertEquals(listOf(7, 6, 5), outfits.map { it.score })
+        assertEquals(ScoreTerm(Reason.PICKS_UP, 1, listOf(redSneakers, stripedSweater)), outfits[0].why[2])
+        // The black sneakers repeat the stripes' black, but a neutral picks nothing up.
+        assertTrue(outfits.drop(1).all { o -> o.terms.none { it.reason == Reason.PICKS_UP } })
+    }
+
+    /** T67, example P4: two patterns in the indoor look lose 2 points, and the outfit can still come up late. */
+    @Test
+    fun t67TwoPatternsClash() {
+        val wardrobe = sample + stripedSweater + checkedTrousers
+        val ranked = OutfitEngine.rank(wardrobe, checkedTrousers, coolDay).outfits()
+        assertEquals(51, ranked.size)
+        val first = ranked.indexOfFirst { stripedSweater in it.items }
+        assertEquals(46, first + 1)
+        assertEquals(4, ranked[first].score)
+        assertEquals(-2, ranked[first].terms.single { it.reason == Reason.PATTERN_CLASH }.points)
+        // Outerwear comes off indoors, so its pattern doesn't clash.
+        val checkedJacket = item("denim-jacket").copy(pattern = Pattern.CHECKED, secondColor = ItemColor.BLACK)
+        val outdoors = OutfitEngine.rank(sample + stripedSweater + checkedJacket, stripedSweater, coolDay).outfits()
+        assertTrue(outdoors.none { o -> o.terms.any { it.reason == Reason.PATTERN_CLASH } })
+    }
+
+    /** T68: the red in the stripes is an accent, so with light blue jeans there is no room for an olive jacket. */
+    @Test
+    fun t68APatternsAccentCountsTowardTheLimit() {
+        val jeans = item("dark-jeans").copy(id = "light-jeans", color = ItemColor.LIGHT_BLUE)
+        val indoor = listOf(stripedSweater, jeans, item("white-sneakers"))
+        val olive = item("olive-rain-jacket")
+        assertEquals(EngineResult.NothingFits, suggest(indoor + olive, "striped-sweater", coolDay))
+        val outfit = suggest(indoor + olive.copy(color = ItemColor.BLACK), "striped-sweater", coolDay).outfits().single()
+        assertEquals(ScoreTerm(Reason.COMPLEMENTARY, 2, listOf(stripedSweater, jeans)), outfit.colorTerm)
+    }
+
+    /** Example P5: the flannel gets no hot-day cotton point, and red sneakers pick up its red. */
+    @Test
+    fun aRedFlannelOnAHotDay() {
+        val flannel = ClothingItem(
+            "red-flannel", "Red flannel", Garment.FLANNEL_SHIRT, ItemColor.RED, Material.COTTON, Fit.REGULAR, Warmth.MEDIUM,
+            setOf(Season.SPRING, Season.SUMMER, Season.AUTUMN), photo = null, Pattern.CHECKED, secondColor = ItemColor.BLACK,
+        )
+        val best = suggest(sample + flannel + redSneakers, "red-flannel", day(18, 26, CLEAR, 0, july)).outfits().first()
+        assertEquals(listOf("red-flannel", "beige-chinos", "red-sneakers"), best.items.map { it.id })
+        assertEquals(
+            listOf(Reason.LAYERS_FIT to 1, Reason.SINGLE_ACCENT to 3, Reason.PICKS_UP to 1, Reason.LIGHT_DARK to 1),
+            best.points(),
+        )
+    }
+
+    /** One black and white striped shirt is both the light and the dark of an otherwise grey look. */
+    @Test
+    fun aPatternCanBeLightAndDark() {
+        val shirt = summerItem("shirt", Garment.T_SHIRT, ItemColor.BLACK, Warmth.LIGHT)
+            .copy(pattern = Pattern.STRIPED, secondColor = ItemColor.WHITE)
+        val wardrobe = listOf(
+            shirt,
+            summerItem("shorts", Garment.SHORTS, ItemColor.GREY, Warmth.LIGHT),
+            summerItem("sneakers", Garment.SNEAKERS, ItemColor.GREY, Warmth.LIGHT),
+        )
+        val outfit = suggest(wardrobe, "shirt", day(19, 26, CLEAR, 0, july)).outfits().single()
+        assertEquals(listOf(shirt), outfit.terms.single { it.reason == Reason.LIGHT_DARK }.items)
     }
 
     /** T69: "Cotton breathes" would be wrong for warm styles, even in light cotton (docs/ENGINE.md section 17.4). */

@@ -1,5 +1,6 @@
 package app.wardrobe.feature.outfits
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import app.wardrobe.R
@@ -8,6 +9,8 @@ import app.wardrobe.domain.engine.ScoreTerm
 import app.wardrobe.domain.model.Category
 import app.wardrobe.domain.model.ClothingItem
 import app.wardrobe.domain.model.DayForecast
+import app.wardrobe.domain.model.Garment
+import app.wardrobe.domain.model.Pattern
 import app.wardrobe.domain.model.WeatherCondition
 import app.wardrobe.ui.label
 import app.wardrobe.ui.pluralLabel
@@ -68,21 +71,30 @@ fun ScoreTerm.whyLine(day: DayForecast): String? = when (reason) {
         stringResource(R.string.why_cool_fabric, stringResource(top.material.label()), top.describe(), day.maxTemperatureC)
     }
     Reason.NEUTRAL_BASE -> {
-        val colors = items.map { stringResource(it.color.label()).lowercase() }.distinct()
+        val colors = items.flatMap { it.colors }.distinct().map { stringResource(it.label()).lowercase() }
         if (colors.size == 1) {
             stringResource(R.string.why_neutral_one_color, colors.single().capitalized())
         } else {
             stringResource(R.string.why_neutral_colors, joinWithAnd(colors).capitalized())
         }
     }
-    Reason.SINGLE_ACCENT -> if (items.size == 1) {
+    Reason.SINGLE_ACCENT -> if (items.size == 1 && !fromPattern) {
         stringResource(R.string.why_single_accent_item, items.single().describe())
     } else {
-        stringResource(R.string.why_single_accent_color, stringResource(items.first().color.label()))
+        stringResource(R.string.why_single_accent_color, stringResource(accents.first().label()))
     }
-    Reason.TONAL -> stringResource(R.string.why_tonal, items[0].describe(), items[1].describe())
-    Reason.ANALOGOUS -> stringResource(R.string.why_analogous, items[0].describe(), items[1].describe())
-    Reason.COMPLEMENTARY -> stringResource(R.string.why_complementary, items[0].describe(), items[1].describe())
+    Reason.TONAL -> accentPairLine(R.string.why_tonal, R.string.why_tonal_colors)
+    Reason.ANALOGOUS -> accentPairLine(R.string.why_analogous, R.string.why_analogous_colors)
+    Reason.COMPLEMENTARY -> accentPairLine(R.string.why_complementary, R.string.why_complementary_colors)
+    Reason.PICKS_UP -> {
+        val (echo, patterned) = items
+        stringResource(
+            if (echo.garment in PLURAL_GARMENTS) R.string.why_picks_up_plural else R.string.why_picks_up,
+            echo.describe(),
+            stringResource(echo.color.label()).lowercase(),
+            patterned.describePattern(),
+        )
+    }
     Reason.BALANCED_FIT -> {
         val (top, bottom) = items
         stringResource(
@@ -106,13 +118,55 @@ fun ScoreTerm.whyLine(day: DayForecast): String? = when (reason) {
         stringResource(items[0].garment.pluralLabel()).lowercase(),
         stringResource(items[1].garment.pluralLabel()).lowercase(),
     )
-    Reason.OUT_OF_SEASON, Reason.RECENT_REPEAT -> null
+    Reason.PATTERN_CLASH, Reason.OUT_OF_SEASON, Reason.RECENT_REPEAT -> null
 }
 
-/** An item as a sentence refers to it: its color and garment in lower case, such as "light blue shirt". */
+/** True when one of the term's items is patterned. Color lines then name colors, since no one item stands for one. */
+private val ScoreTerm.fromPattern: Boolean get() = items.any { it.pattern != Pattern.PLAIN }
+
+/** The sentence for two accents: [ofItems] names the two items, [ofColors] the two colors when a pattern has one. */
 @Composable
-private fun ClothingItem.describe(): String =
-    "${stringResource(color.label())} ${stringResource(garment.label())}".lowercase()
+private fun ScoreTerm.accentPairLine(@StringRes ofItems: Int, @StringRes ofColors: Int): String =
+    if (fromPattern) {
+        val (first, second) = accents.map { stringResource(it.label()) }
+        stringResource(ofColors, first, second.lowercase())
+    } else {
+        stringResource(ofItems, items[0].describe(), items[1].describe())
+    }
+
+/**
+ * An item as a sentence refers to it: its color and garment in lower case, such as "light blue shirt", or
+ * "red and black striped sweater" when it has a pattern.
+ */
+@Composable
+private fun ClothingItem.describe(): String {
+    val main = stringResource(color.label())
+    val second = secondColor?.let { stringResource(it.label()) }
+    return when {
+        pattern == Pattern.PLAIN -> "$main ${stringResource(garment.label())}"
+        second == null -> "$main ${describePattern()}"
+        pattern == Pattern.GRAPHIC -> stringResource(R.string.describe_graphic, main, stringResource(garment.label()), second)
+        else -> stringResource(R.string.describe_pattern, main, second, describePattern())
+    }.lowercase()
+}
+
+/** A patterned item without its colors, such as "striped sweater". */
+@Composable
+private fun ClothingItem.describePattern(): String {
+    val format = when (pattern) {
+        Pattern.PLAIN -> return stringResource(garment.label()).lowercase()
+        Pattern.STRIPED -> R.string.describe_striped_item
+        Pattern.CHECKED -> R.string.describe_checked_item
+        Pattern.GRAPHIC -> R.string.describe_graphic_item
+        Pattern.ALL_OVER -> R.string.describe_all_over_item
+    }
+    return stringResource(format, stringResource(garment.label())).lowercase()
+}
+
+/** The garments that take a plural verb. */
+private val PLURAL_GARMENTS = setOf(
+    Garment.JEANS, Garment.TROUSERS, Garment.SWEATPANTS, Garment.SHORTS, Garment.SNEAKERS, Garment.SHOES, Garment.BOOTS,
+)
 
 /** "a", "a and b", "a, b and c". */
 @Composable

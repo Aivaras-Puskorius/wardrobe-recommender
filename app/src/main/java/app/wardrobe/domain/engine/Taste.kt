@@ -109,7 +109,12 @@ private fun indoorLook(outfit: List<ClothingItem>): List<ClothingItem>? =
         outfit.singleOrNull { it.category == category } ?: return null
     }
 
-/** The distinct pairs of an indoor look, in the order that breaks ties: colors, then garments. */
+/**
+ * The distinct pairs of an indoor look, in the order that breaks ties: colors, then garments.
+ *
+ * INFO(limit): main colors only (user, 2026-12-08), so a pattern's second color teaches nothing. Pair it too when
+ * ratings of patterned outfits show a need.
+ */
 private fun links(indoor: List<ClothingItem>): List<Link> {
     val (top, bottom, shoes) = indoor
     val itemPairs = listOf(top to bottom, top to shoes, bottom to shoes)

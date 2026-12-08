@@ -11,6 +11,7 @@ import app.wardrobe.domain.engine.ScoreTerm
 import app.wardrobe.domain.engine.ScoredOutfit
 import app.wardrobe.domain.model.Category
 import app.wardrobe.domain.model.ItemColor
+import app.wardrobe.domain.model.Pattern
 import app.wardrobe.domain.model.Rating
 import app.wardrobe.testing.FakeWeather
 import java.time.Instant
@@ -207,6 +208,15 @@ class OutfitResultsViewModelTest {
         }
         assertEquals(Rating.LIKED, viewModel("dark-jeans").ready().outfits.first { it.id == id }.rating)
         assertEquals(listOf(id.split("+").toSet()), ratings.ratings.first().map { it.itemIds })
+    }
+
+    /** A black sweater with a teal graphic: the accent is the second color, not the main one. */
+    @Test
+    fun theTitleNamesAPatternsAccent() {
+        val flame = SampleData.items.first { it.id == "cream-knit" }
+            .copy(color = ItemColor.BLACK, pattern = Pattern.GRAPHIC, secondColor = ItemColor.TEAL)
+        val outfit = ScoredOutfit(emptyList(), listOf(ScoreTerm(Reason.SINGLE_ACCENT, 3, listOf(flame))))
+        assertEquals(listOf(OutfitTitle(ColorStory.ACCENT, ItemColor.TEAL)), outfitTitles(listOf(outfit)))
     }
 
     @Test

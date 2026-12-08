@@ -8,6 +8,7 @@ import app.wardrobe.domain.model.Garment
 import app.wardrobe.domain.model.ItemColor
 import app.wardrobe.domain.model.Lab
 import app.wardrobe.domain.model.Material
+import app.wardrobe.domain.model.Pattern
 import app.wardrobe.domain.model.Season
 import app.wardrobe.domain.model.Warmth
 import app.wardrobe.domain.model.WeatherCondition
@@ -18,10 +19,10 @@ import kotlin.math.min
 /** Why an outfit gained or lost points. Ties between why lines follow this order. */
 enum class Reason {
     LAYERS_FIT, RAIN_READY, WARM_WOOL, COOL_FABRIC,
-    NEUTRAL_BASE, SINGLE_ACCENT, TONAL, ANALOGOUS, COMPLEMENTARY,
+    NEUTRAL_BASE, SINGLE_ACCENT, TONAL, ANALOGOUS, COMPLEMENTARY, PICKS_UP,
     BALANCED_FIT, LIGHT_DARK, OUTDOOR_HOLDS,
     TASTE_OUTFIT, TASTE_COLORS, TASTE_GARMENTS,
-    OUT_OF_SEASON, RECENT_REPEAT,
+    PATTERN_CLASH, OUT_OF_SEASON, RECENT_REPEAT,
 }
 
 private val COLOR_REASONS = setOf(Reason.NEUTRAL_BASE, Reason.SINGLE_ACCENT, Reason.TONAL, Reason.ANALOGOUS, Reason.COMPLEMENTARY)
@@ -41,7 +42,13 @@ private fun ScoredOutfit.colorKind(): ColorKind? = terms.firstNotNullOfOrNull { 
 }
 
 /** One rule that applied to an outfit: its [points] and the [items] the rule is about. */
-data class ScoreTerm(val reason: Reason, val points: Int, val items: List<ClothingItem> = emptyList())
+data class ScoreTerm(val reason: Reason, val points: Int, val items: List<ClothingItem> = emptyList()) {
+    /** The accent colors of [items]. For a color term, the ones it is about. */
+    val accents: List<ItemColor> get() = items.accents()
+}
+
+/** The items' distinct accent colors, a patterned item's second color included. */
+private fun List<ClothingItem>.accents() = flatMap { it.colors }.filterNot { it.isNeutral }.distinct()
 
 /** An outfit with [items] in display order (top, bottom, footwear, outerwear) and the rules that scored it. */
 data class ScoredOutfit(val items: List<ClothingItem>, val terms: List<ScoreTerm>) {
@@ -224,17 +231,19 @@ object OutfitEngine {
             terms += ScoreTerm(Reason.COOL_FABRIC, 1, listOf(top))
         }
         colorTerm(indoor, accents)?.let { terms += it }
+        pickUp(indoor)?.let { terms += it }
         if ((top.fit in ROOMY && bottom.fit == Fit.FITTED) || (top.fit == Fit.FITTED && bottom.fit in ROOMY)) {
             terms += ScoreTerm(Reason.BALANCED_FIT, 1, listOf(top, bottom))
         }
-        val light = indoor.filter { it.color.isLight }
-        if (light.isNotEmpty() && indoor.any { it.color.isDark }) {
-            terms += ScoreTerm(Reason.LIGHT_DARK, 1, listOf(light.maxBy { it.color.lightness }))
+        val light = indoor.filter { item -> item.colors.any { it.isLight } }
+        if (light.isNotEmpty() && indoor.any { item -> item.colors.any { it.isDark } }) {
+            terms += ScoreTerm(Reason.LIGHT_DARK, 1, listOf(light.maxBy { item -> item.colors.maxOf { it.lightness } }))
         }
         if (outerwearNeeded && outer != null && colorTerm(items, items.accents()) != null) {
             terms += ScoreTerm(Reason.OUTDOOR_HOLDS, 1, listOf(outer))
         }
         taste.term(items)?.let { terms += it }
+        if (indoor.count { it.pattern != Pattern.PLAIN } >= 2) terms += ScoreTerm(Reason.PATTERN_CLASH, -2)
         val season = seasonOf(day.date)
         items.filter { it.id != anchor.id && season !in it.seasons }.forEach {
             terms += ScoreTerm(Reason.OUT_OF_SEASON, -2, listOf(it))
@@ -246,9 +255,10 @@ object OutfitEngine {
 
     private fun colorTerm(items: List<ClothingItem>, accents: List<ItemColor>): ScoreTerm? = when (accents.size) {
         0 -> ScoreTerm(Reason.NEUTRAL_BASE, 3, items)
-        1 -> ScoreTerm(Reason.SINGLE_ACCENT, 3, items.filter { it.color == accents[0] })
+        1 -> ScoreTerm(Reason.SINGLE_ACCENT, 3, items.filter { accents[0] in it.colors })
         else -> {
-            val pair = accents.map { color -> items.first { it.color == color } }
+            // A patterned item with two accents can be both of the pair.
+            val pair = accents.map { color -> items.first { color in it.colors } }
             val distance = hueDistance(accents[0], accents[1])
             when {
                 distance < TONAL_MAX -> ScoreTerm(Reason.TONAL, 2, pair)
@@ -259,14 +269,22 @@ object OutfitEngine {
         }
     }
 
+    /** An item in an accent color of another item's pattern, such as red sneakers with red and black stripes. */
+    private fun pickUp(indoor: List<ClothingItem>): ScoreTerm? {
+        for (patterned in indoor) {
+            if (patterned.pattern == Pattern.PLAIN) continue
+            val echo = indoor.firstOrNull { it.id != patterned.id && !it.color.isNeutral && it.color in patterned.colors }
+            if (echo != null) return ScoreTerm(Reason.PICKS_UP, 1, listOf(echo, patterned))
+        }
+        return null
+    }
+
     private fun targetWarmth(low: Int) = when {
         low >= HOT_LOW -> 1
         low >= MILD_LOW -> 2
         low >= COOL_LOW -> 4
         else -> 5
     }
-
-    private fun List<ClothingItem>.accents() = filterNot { it.color.isNeutral }.map { it.color }.distinct()
 
     /** The accent colors of the indoor look, used to break ties. */
     private fun ScoredOutfit.accentColors() = items.filter { it.category != Category.OUTERWEAR }.accents()

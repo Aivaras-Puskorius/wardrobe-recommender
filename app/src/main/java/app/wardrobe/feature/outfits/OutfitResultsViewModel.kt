@@ -160,8 +160,8 @@ private fun ScoredOutfit.title(): OutfitTitle {
     val term = colorTerm ?: return OutfitTitle(ColorStory.MIXED)
     return when (term.reason) {
         Reason.NEUTRAL_BASE -> OutfitTitle(ColorStory.ALL_NEUTRALS)
-        Reason.SINGLE_ACCENT -> OutfitTitle(ColorStory.ACCENT, term.items.first().color)
-        Reason.TONAL -> OutfitTitle(ColorStory.TONAL, term.items.first().color)
+        Reason.SINGLE_ACCENT -> OutfitTitle(ColorStory.ACCENT, term.accents.first())
+        Reason.TONAL -> OutfitTitle(ColorStory.TONAL, term.accents.first())
         Reason.ANALOGOUS -> OutfitTitle(ColorStory.NEIGHBORING)
         Reason.COMPLEMENTARY -> OutfitTitle(ColorStory.OPPOSITE)
         else -> OutfitTitle(ColorStory.MIXED)
