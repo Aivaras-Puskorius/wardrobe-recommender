@@ -510,6 +510,39 @@ class OutfitEngineTest {
         assertEquals(ScoreTerm(Reason.COMPLEMENTARY, 2, listOf(stripedSweater, jeans)), outfit.colorTerm)
     }
 
+    /**
+     * T72, example P6: blue and green are unrelated on the color wheel, but a pattern's own two colors match (user,
+     * 2026-12-08). Without that, a blue and green flannel never came up.
+     */
+    @Test
+    fun t72APatternsOwnColorsMatch() {
+        val plaid = ClothingItem(
+            "plaid-flannel", "Plaid flannel", Garment.FLANNEL_SHIRT, ItemColor.BLUE, Material.COTTON, Fit.REGULAR,
+            Warmth.MEDIUM, setOf(Season.SPRING, Season.AUTUMN), photo = null, Pattern.CHECKED, secondColor = ItemColor.GREEN,
+        )
+        val outfits = suggest(sample + plaid, "plaid-flannel", coolDay).outfits()
+        assertEquals(
+            listOf(
+                listOf("plaid-flannel", "beige-chinos", "black-sneakers", "denim-jacket"),
+                listOf("plaid-flannel", "black-trousers", "white-sneakers", "denim-jacket"),
+                listOf("plaid-flannel", "beige-chinos", "brown-boots", "camel-coat"),
+            ),
+            outfits.map { o -> o.items.map { it.id } },
+        )
+        assertEquals(listOf(6, 6, 5), outfits.map { it.score })
+        outfits.forEach { assertEquals(ScoreTerm(Reason.PATTERN_COLORS, 2, listOf(plaid)), it.colorTerm) }
+        // It counts as two colors, so it can be the varied third outfit of section 16.2.
+        assertEquals(
+            listOf("plaid-flannel", "dark-jeans", "brown-boots", "denim-jacket"),
+            suggest(sample + plaid, "dark-jeans", coolDay).outfits()[2].items.map { it.id },
+        )
+        // The same two colors on two plain items still don't match.
+        val blueShirt = plaid.copy(pattern = Pattern.PLAIN, secondColor = null)
+        val greenJeans = item("dark-jeans").copy(color = ItemColor.GREEN)
+        val plain = listOf(blueShirt, greenJeans, item("white-sneakers"), item("camel-coat"))
+        assertEquals(null, suggest(plain, "dark-jeans", coolDay).outfits().single().colorTerm)
+    }
+
     /** Example P5: the flannel gets no hot-day cotton point, and red sneakers pick up its red. */
     @Test
     fun aRedFlannelOnAHotDay() {

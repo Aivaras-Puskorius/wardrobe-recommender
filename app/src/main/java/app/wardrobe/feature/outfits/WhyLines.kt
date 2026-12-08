@@ -86,6 +86,10 @@ fun ScoreTerm.whyLine(day: DayForecast): String? = when (reason) {
     Reason.TONAL -> accentPairLine(R.string.why_tonal, R.string.why_tonal_colors)
     Reason.ANALOGOUS -> accentPairLine(R.string.why_analogous, R.string.why_analogous_colors)
     Reason.COMPLEMENTARY -> accentPairLine(R.string.why_complementary, R.string.why_complementary_colors)
+    Reason.PATTERN_COLORS -> {
+        val (first, second) = accents.map { stringResource(it.label()) }
+        stringResource(R.string.why_pattern_colors, first, second.lowercase(), items.single().describePattern())
+    }
     Reason.PICKS_UP -> {
         val (echo, patterned) = items
         stringResource(

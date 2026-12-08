@@ -96,6 +96,7 @@ class WhyLinesTest {
                 "Red and orange sit next to each other on the color wheel, so they blend.",
                 "Red and light blue contrast across the color wheel, so each stands out.",
                 "Black, white and denim are all neutrals, so they never clash.",
+                "Blue and light blue come together in the checked shirt.",
             ),
             lines(
                 ScoreTerm(Reason.SINGLE_ACCENT, 3, listOf(flame)),
@@ -103,6 +104,7 @@ class WhyLinesTest {
                 ScoreTerm(Reason.ANALOGOUS, 2, listOf(stripedSweater, jeans(ItemColor.ORANGE))),
                 ScoreTerm(Reason.COMPLEMENTARY, 2, listOf(stripedSweater, jeans(ItemColor.LIGHT_BLUE))),
                 ScoreTerm(Reason.NEUTRAL_BASE, 3, listOf(patterned("cream-knit", Pattern.STRIPED, ItemColor.BLACK, ItemColor.WHITE), jeans(ItemColor.DENIM))),
+                ScoreTerm(Reason.PATTERN_COLORS, 2, listOf(patterned("oxford-shirt", Pattern.CHECKED, ItemColor.BLUE, ItemColor.LIGHT_BLUE))),
             ),
         )
     }

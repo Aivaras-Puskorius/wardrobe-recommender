@@ -151,6 +151,7 @@
     <string name="why_analogous_colors">%1$s and %2$s sit next to each other on the color wheel, so they blend.</string>
     <string name="why_complementary">The %1$s and %2$s contrast across the color wheel, so each stands out.</string>
     <string name="why_complementary_colors">%1$s and %2$s contrast across the color wheel, so each stands out.</string>
+    <string name="why_pattern_colors">%1$s and %2$s come together in the %3$s.</string>
     <string name="why_picks_up">The %1$s picks up the %2$s in the %3$s.</string>
     <string name="why_picks_up_plural">The %1$s pick up the %2$s in the %3$s.</string>
     <string name="describe_pattern">%1$s and %2$s %3$s</string>

@@ -19,16 +19,18 @@ import kotlin.math.min
 /** Why an outfit gained or lost points. Ties between why lines follow this order. */
 enum class Reason {
     LAYERS_FIT, RAIN_READY, WARM_WOOL, COOL_FABRIC,
-    NEUTRAL_BASE, SINGLE_ACCENT, TONAL, ANALOGOUS, COMPLEMENTARY, PICKS_UP,
+    NEUTRAL_BASE, SINGLE_ACCENT, TONAL, ANALOGOUS, COMPLEMENTARY, PATTERN_COLORS, PICKS_UP,
     BALANCED_FIT, LIGHT_DARK, OUTDOOR_HOLDS,
     TASTE_OUTFIT, TASTE_COLORS, TASTE_GARMENTS,
     PATTERN_CLASH, OUT_OF_SEASON, RECENT_REPEAT,
 }
 
-private val COLOR_REASONS = setOf(Reason.NEUTRAL_BASE, Reason.SINGLE_ACCENT, Reason.TONAL, Reason.ANALOGOUS, Reason.COMPLEMENTARY)
+private val COLOR_REASONS = setOf(
+    Reason.NEUTRAL_BASE, Reason.SINGLE_ACCENT, Reason.TONAL, Reason.ANALOGOUS, Reason.COMPLEMENTARY, Reason.PATTERN_COLORS,
+)
 private val TASTE_REASONS = setOf(Reason.TASTE_OUTFIT, Reason.TASTE_COLORS, Reason.TASTE_GARMENTS)
 
-/** The kinds of color match of docs/ENGINE.md section 16.1. The three two-color terms are one kind (user, 2026-11-25). */
+/** The kinds of color match of docs/ENGINE.md section 16.1. All the two-color terms are one kind (user, 2026-11-25). */
 private enum class ColorKind { ALL_NEUTRAL, ONE_ACCENT, TWO_COLORS }
 
 /** The outfit's kind of color match, or null for two accents that get no color term. */
@@ -36,7 +38,7 @@ private fun ScoredOutfit.colorKind(): ColorKind? = terms.firstNotNullOfOrNull { 
     when (term.reason) {
         Reason.NEUTRAL_BASE -> ColorKind.ALL_NEUTRAL
         Reason.SINGLE_ACCENT -> ColorKind.ONE_ACCENT
-        Reason.TONAL, Reason.ANALOGOUS, Reason.COMPLEMENTARY -> ColorKind.TWO_COLORS
+        Reason.TONAL, Reason.ANALOGOUS, Reason.COMPLEMENTARY, Reason.PATTERN_COLORS -> ColorKind.TWO_COLORS
         else -> null
     }
 }
@@ -264,7 +266,8 @@ object OutfitEngine {
                 distance < TONAL_MAX -> ScoreTerm(Reason.TONAL, 2, pair)
                 distance <= ANALOGOUS_MAX -> ScoreTerm(Reason.ANALOGOUS, 2, pair)
                 distance >= COMPLEMENTARY_MIN -> ScoreTerm(Reason.COMPLEMENTARY, 2, pair)
-                else -> null
+                // Whoever designed a pattern already matched its two colors.
+                else -> items.firstOrNull { it.colors.containsAll(accents) }?.let { ScoreTerm(Reason.PATTERN_COLORS, 2, listOf(it)) }
             }
         }
     }
