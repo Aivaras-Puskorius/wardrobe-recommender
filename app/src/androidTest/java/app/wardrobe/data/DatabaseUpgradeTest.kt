@@ -5,6 +5,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.wardrobe.domain.model.Fit
 import app.wardrobe.domain.model.Material
+import app.wardrobe.domain.model.Pattern
 import app.wardrobe.domain.model.Rating
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -37,12 +38,13 @@ class DatabaseUpgradeTest {
         }
         helper.runMigrationsAndValidate(
             NAME,
-            5,
+            6,
             true,
             WardrobeDatabase.MIGRATION_1_2,
             WardrobeDatabase.MIGRATION_2_3,
             WardrobeDatabase.MIGRATION_3_4,
             WardrobeDatabase.MIGRATION_4_5,
+            WardrobeDatabase.MIGRATION_5_6,
         ).close()
 
         val database = WardrobeDatabase.build(context, NAME)
@@ -59,6 +61,8 @@ class DatabaseUpgradeTest {
         assertEquals(Material.WOOL, item.material)
         assertEquals(Fit.REGULAR, item.fit)
         assertEquals(null, item.photo)
+        assertEquals(Pattern.PLAIN, item.pattern)
+        assertEquals(null, item.secondColor)
         assertEquals(listOf(setOf("knit")), saved.map { it.itemIds })
     }
 

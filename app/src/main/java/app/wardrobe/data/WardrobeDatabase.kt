@@ -23,6 +23,7 @@ import app.wardrobe.domain.model.Garment
 import app.wardrobe.domain.model.ItemColor
 import app.wardrobe.domain.model.Material
 import app.wardrobe.domain.model.OutfitRating
+import app.wardrobe.domain.model.Pattern
 import app.wardrobe.domain.model.Rating
 import app.wardrobe.domain.model.Season
 import app.wardrobe.domain.model.Warmth
@@ -41,6 +42,8 @@ data class ItemEntity(
     val warmth: Warmth,
     val seasons: Set<Season>,
     val photo: String?,
+    val pattern: Pattern,
+    val secondColor: ItemColor?,
 )
 
 @Dao
@@ -101,7 +104,7 @@ class Converters {
 }
 
 /** The wardrobe on the phone. Room creates it on first launch and adds the sample items then. */
-@Database(entities = [ItemEntity::class, RatingEntity::class], version = 5)
+@Database(entities = [ItemEntity::class, RatingEntity::class], version = 6)
 @TypeConverters(Converters::class)
 abstract class WardrobeDatabase : RoomDatabase() {
     abstract fun items(): ItemDao
@@ -171,9 +174,17 @@ abstract class WardrobeDatabase : RoomDatabase() {
             }
         }
 
+        /** Version 6 adds the pattern and second color. Saved items are plain, in their one color. */
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE items ADD COLUMN pattern TEXT NOT NULL DEFAULT 'PLAIN'")
+                db.execSQL("ALTER TABLE items ADD COLUMN secondColor TEXT")
+            }
+        }
+
         fun build(context: Context, name: String = "wardrobe.db"): WardrobeDatabase =
             Room.databaseBuilder(context, WardrobeDatabase::class.java, name)
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
                 .addCallback(SeedSampleItems)
                 .build()
     }
@@ -197,6 +208,8 @@ private object SeedSampleItems : RoomDatabase.Callback() {
                 put("fit", item.fit.name)
                 put("warmth", item.warmth.name)
                 put("seasons", converters.seasonsToText(item.seasons))
+                put("pattern", item.pattern.name)
+                put("secondColor", item.secondColor?.name)
             }
             db.insert("items", SQLiteDatabase.CONFLICT_ABORT, row)
         }
@@ -215,6 +228,8 @@ fun itemIdsOf(outfitKey: String): Set<String> = outfitKey.split("+").toSet()
 
 fun RatingEntity.toDomain() = OutfitRating(itemIdsOf(outfit), rating, Instant.ofEpochMilli(ratedAt))
 
-fun ItemEntity.toDomain() = ClothingItem(id, name, garment, color, material, fit, warmth, seasons, photo)
+fun ItemEntity.toDomain() =
+    ClothingItem(id, name, garment, color, material, fit, warmth, seasons, photo, pattern, secondColor)
 
-fun ClothingItem.toEntity() = ItemEntity(id, name, garment, color, material, fit, warmth, seasons, photo)
+fun ClothingItem.toEntity() =
+    ItemEntity(id, name, garment, color, material, fit, warmth, seasons, photo, pattern, secondColor)

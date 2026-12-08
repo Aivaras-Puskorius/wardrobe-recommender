@@ -5,6 +5,7 @@ import app.wardrobe.domain.model.Fit
 import app.wardrobe.domain.model.Garment
 import app.wardrobe.domain.model.ItemColor
 import app.wardrobe.domain.model.Material
+import app.wardrobe.domain.model.Pattern
 import app.wardrobe.domain.model.Season
 import app.wardrobe.domain.model.Warmth
 import kotlinx.coroutines.flow.first
@@ -89,6 +90,13 @@ abstract class WardrobeRepositoryContract {
         val photographed = shirt.copy(photo = "shirt.jpg")
         repository.update(photographed)
         assertEquals(photographed, repository.item(shirt.id).first())
+    }
+
+    @Test
+    fun updateChangesThePatternAndSecondColor() = runTest {
+        val striped = shirt.copy(pattern = Pattern.STRIPED, secondColor = ItemColor.WHITE)
+        repository.update(striped)
+        assertEquals(striped, repository.item(shirt.id).first())
     }
 
     @Test(expected = IllegalArgumentException::class)

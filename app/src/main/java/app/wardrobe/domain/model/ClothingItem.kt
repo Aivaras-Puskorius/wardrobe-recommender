@@ -12,8 +12,14 @@ data class ClothingItem(
     val seasons: Set<Season>,
     /** The file name of the item's photo in the app's photo folder, or null to show the garment illustration. */
     val photo: String?,
+    val pattern: Pattern = Pattern.PLAIN,
+    /** A patterned item's other color, different from [color]. Null for a plain item. */
+    val secondColor: ItemColor? = null,
 ) {
     val category: Category get() = garment.category
+
+    /** The colors the outfit rules read: the main color, then the second one if there is one. */
+    val colors: List<ItemColor> = listOfNotNull(color, secondColor)
 }
 
 /** The four categories an outfit is built from. */
@@ -55,6 +61,14 @@ enum class Garment(val category: Category, val defaultMaterial: Material, val de
 
 /** The main fabric. The user sets it, since recognition doesn't guess it. */
 enum class Material { COTTON, LINEN, WOOL, DENIM, LEATHER, SYNTHETIC, WATERPROOF }
+
+/**
+ * What a garment's surface shows. [GRAPHIC] is a picture or motif on a plain base, [ALL_OVER] any other repeating
+ * pattern, such as flowers or camouflage. The user sets it, since recognition doesn't guess it.
+ *
+ * WARN: Room saves patterns by name, so add values but never rename or remove one. [Garment] says why.
+ */
+enum class Pattern { PLAIN, STRIPED, CHECKED, GRAPHIC, ALL_OVER }
 
 /** How a garment sits on the body. Footwear has no fit and is always [REGULAR]. */
 enum class Fit { FITTED, REGULAR, LOOSE, OVERSIZED }

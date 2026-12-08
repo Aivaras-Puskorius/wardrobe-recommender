@@ -3,6 +3,8 @@ package app.wardrobe.data
 import androidx.room.Room
 import app.wardrobe.domain.model.ClothingItem
 import app.wardrobe.domain.model.Garment
+import app.wardrobe.domain.model.ItemColor
+import app.wardrobe.domain.model.Pattern
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
@@ -36,6 +38,15 @@ class RoomWardrobeRepositoryTest : WardrobeRepositoryContract() {
     @Test
     fun everyGarmentIsSavedAndReadBack() = runTest {
         val items = Garment.entries.map { shirt.copy(id = it.name, garment = it) }
+        items.forEach { repository.add(it) }
+        assertEquals(items, items.map { repository.item(it.id).first() })
+    }
+
+    /** The same for colors, in both places an item can have one, and patterns. */
+    @Test
+    fun everyColorAndPatternIsSavedAndReadBack() = runTest {
+        val items = ItemColor.entries.map { shirt.copy(id = "color-$it", color = it, secondColor = it) } +
+            Pattern.entries.map { shirt.copy(id = "pattern-$it", pattern = it) }
         items.forEach { repository.add(it) }
         assertEquals(items, items.map { repository.item(it.id).first() })
     }

@@ -9,6 +9,7 @@ import app.wardrobe.domain.model.Garment
 import app.wardrobe.domain.model.ItemColor
 import app.wardrobe.domain.model.Material
 import app.wardrobe.domain.model.OutfitRating
+import app.wardrobe.domain.model.Pattern
 import app.wardrobe.domain.model.Rating
 import app.wardrobe.domain.model.Season
 import app.wardrobe.domain.model.Warmth
@@ -160,6 +161,41 @@ class WardrobeMigrationTest {
         database.close()
         assertEquals(listOf("jeans.jpg"), items.map { it.photo })
         assertEquals(listOf(OutfitRating(setOf("jeans", "tee"), Rating.LIKED, Instant.EPOCH)), saved)
+    }
+
+    /** T65: the first upgrade since the user saved their own wardrobe, so every column and both tables are checked. */
+    @Test
+    fun version5ItemsAndRatingsStayAndItemsBecomePlain() {
+        helper.createDatabase(NAME, 5).apply {
+            val insert = "INSERT INTO items (id, name, garment, color, material, fit, warmth, seasons, photo) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
+            execSQL(insert, arrayOf("shoes", "Black shoes", "SHOES", "BLACK", "LEATHER", "REGULAR", "WARM", "AUTUMN,WINTER", "a.jpg"))
+            execSQL(insert, arrayOf("knit", "Red sweater", "SWEATER", "RED", "WOOL", "LOOSE", "WARM", "WINTER", null))
+            execSQL("INSERT INTO ratings (outfit, rating, ratedAt) VALUES (?, ?, ?)", arrayOf<Any>("knit+shoes", "LIKED", 1000L))
+            close()
+        }
+
+        helper.runMigrationsAndValidate(NAME, 6, true, WardrobeDatabase.MIGRATION_5_6).close()
+
+        val database = WardrobeDatabase.build(RuntimeEnvironment.getApplication(), NAME)
+        val (items, ratings) = runBlocking {
+            RoomWardrobeRepository(database.items()).items.first() to database.ratings().observeAll().first()
+        }
+        database.close()
+        assertEquals(
+            listOf(
+                ClothingItem(
+                    "shoes", "Black shoes", Garment.SHOES, ItemColor.BLACK, Material.LEATHER, Fit.REGULAR, Warmth.WARM,
+                    setOf(Season.AUTUMN, Season.WINTER), "a.jpg", Pattern.PLAIN, secondColor = null,
+                ),
+                ClothingItem(
+                    "knit", "Red sweater", Garment.SWEATER, ItemColor.RED, Material.WOOL, Fit.LOOSE, Warmth.WARM,
+                    setOf(Season.WINTER), photo = null, Pattern.PLAIN, secondColor = null,
+                ),
+            ),
+            items,
+        )
+        assertEquals(listOf(RatingEntity("knit+shoes", Rating.LIKED, 1000)), ratings)
     }
 
     private companion object {
