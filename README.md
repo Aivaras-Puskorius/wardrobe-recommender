@@ -16,13 +16,30 @@ Status: every feature of the course proposal is built, both extras included (sto
 
 ## Build and run
 
+A built APK for any phone is under [Releases](https://github.com/Aivaras-Puskorius/wardrobe-recommender/releases).
+
+Linux and macOS:
+
 ```
+git clone https://github.com/Aivaras-Puskorius/wardrobe-recommender.git
+cd wardrobe-recommender
 ./gradlew assembleDebug     # build app/build/outputs/apk/debug/app-<abi>-debug.apk
 ./gradlew installDebug      # install on the connected device
 ./gradlew installRelease    # install the minified build, for demos
 ```
 
-The build makes one APK per processor type, and the install tasks pick the device's. The release build is shrunk with R8 (arm64 about 22 MB, most of it ML Kit's native code and the image model) and signed with the local debug key, so it installs over the debug build. Not for publishing.
+Windows, in PowerShell:
+
+```
+git clone https://github.com/Aivaras-Puskorius/wardrobe-recommender.git
+cd wardrobe-recommender
+$env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"   # where Android Studio installs the SDK
+.\gradlew.bat assembleDebug
+```
+
+On every system `ANDROID_HOME` must point to the Android SDK and `JAVA_HOME` to JDK 17. Or open the folder in Android Studio, which finds the SDK itself, and press Run. It must be Rabbit 2 (2026.2.2) or newer, for AGP 9.5.
+
+The build makes one APK per processor type, and the install tasks pick the device's. The release build is shrunk with R8 (arm64 about 22 MB, most of it ML Kit's native code and the image model) and signed with the local debug key, so it installs over the debug build. Not for Google Play.
 
 ## Use
 
