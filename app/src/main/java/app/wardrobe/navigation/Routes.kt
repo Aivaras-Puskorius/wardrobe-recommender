@@ -49,8 +49,9 @@ data class StoreCheckRoute(
     val fit: Fit,
     val warmth: Warmth,
     val photo: String?,
-    val pattern: Pattern,
-    val secondColor: ItemColor?,
+    // Defaults, so a back stack that an older build saved still opens.
+    val pattern: Pattern = Pattern.PLAIN,
+    val secondColor: ItemColor? = null,
 ) : NavKey
 
 /** The garments and colors that would widen the wardrobe, from the Wardrobe tab. */
